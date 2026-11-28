@@ -1,0 +1,1009 @@
+{
+  "name": "session-rule-assistant-pending-freeze",
+  "status": "pending_acceptance",
+  "baseline_policy": "不得写入 eval/baseline/，须用户验收后再冻结。",
+  "pack_id": "public-session-rules",
+  "pack_version": "1-draft",
+  "notes": [
+    "18 题，覆盖 catalog.json 六类不开心路径各至少 1 题，外加必要的分档/优先级/证据题与冒烟。",
+    "未收入 catalog 占位题 U-BND-ADJ（45+45），因为它不能区分「先分段再加总」与「先合并再套档」。改用 U-BND-ADJ2（40+50）。",
+    "U-EVID-* 为已确认口径要求的证据题，catalog 尚未单列类型。",
+    "S-STAT-MKP 是与 U-PRI-MANUAL-0 对照的必要冒烟题：同为 hours=0，结论分别是不扣与扣课。",
+    "预期结论与现行 calculate/refuse 硬规则一致；拒答题以 refuse 为准，不采用 calculate 在 ok=False 时可能带出的 hours。",
+    "引用条款必须来自现行条款包；禁止撰造编号。"
+  ],
+  "cases": [
+    {
+      "id": "U-BND-44",
+      "title": "44 分钟落在 0.5 档",
+      "case_type": "boundary_and_consecutive",
+      "role": "unhappy",
+      "fixture": "data/synthetic/examples/boundary-44.json",
+      "question": "学员-A 3 月 2 日 19:00 到 19:44 这节已到课，按时长算几课时？该不该扣、有效课消是多少？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-02",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": "19:44",
+            "minutes": 44
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": 0.5,
+        "use_manual_deduction": false,
+        "manual_deduction_hours": null,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "deduct",
+        "should_deduct": true,
+        "hours": 0.5,
+        "planned_hours": 0.5,
+        "duration_hours": 0.5,
+        "priority_source": "planned",
+        "anomaly": null,
+        "refuse_applies": false,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-DUR-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-CONS-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-STATUS-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "扣课，有效课消 0.5；按时长也是 0.5。不得把 44 分钟算成 1。"
+      },
+      "pitfalls": [
+        "若把不足 45 分钟上靠成 45，时长课时会变成 1，与 45 分钟题撞档。"
+      ]
+    },
+    {
+      "id": "U-BND-45",
+      "title": "45 分钟落在 1 档",
+      "case_type": "boundary_and_consecutive",
+      "role": "unhappy",
+      "fixture": "data/synthetic/examples/boundary-45.json",
+      "question": "学员-A 3 月 3 日 19:00 到 19:45 这节已到课，按时长算几课时？该不该扣、有效课消是多少？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-03",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": "19:45",
+            "minutes": 45
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": 1,
+        "use_manual_deduction": false,
+        "manual_deduction_hours": null,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "deduct",
+        "should_deduct": true,
+        "hours": 1.0,
+        "planned_hours": 1,
+        "duration_hours": 1.0,
+        "priority_source": "planned",
+        "anomaly": null,
+        "refuse_applies": false,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-DUR-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-CONS-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-STATUS-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "扣课，有效课消 1；按时长也是 1。必须与 44 分钟题不同档。"
+      },
+      "pitfalls": [
+        "若把 45 分钟仍算 0.5，则与 44 分钟题撞档。"
+      ]
+    },
+    {
+      "id": "U-BND-89",
+      "title": "89 分钟落在 1 档",
+      "case_type": "boundary_and_consecutive",
+      "role": "unhappy",
+      "fixture": "data/synthetic/examples/boundary-89.json",
+      "question": "学员-A 3 月 4 日 19:00 到 20:29 这节已到课，按时长算几课时？该不该扣、有效课消是多少？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-04",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": "20:29",
+            "minutes": 89
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": 1,
+        "use_manual_deduction": false,
+        "manual_deduction_hours": null,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "deduct",
+        "should_deduct": true,
+        "hours": 1.0,
+        "planned_hours": 1,
+        "duration_hours": 1.0,
+        "priority_source": "planned",
+        "anomaly": null,
+        "refuse_applies": false,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-DUR-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-CONS-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-STATUS-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "扣课，有效课消 1；按时长也是 1。不得把 89 分钟升到 2 档。"
+      },
+      "pitfalls": [
+        "若把不足 90 分钟上靠成 90，时长课时会变成 2，与 90 分钟题撞档。"
+      ]
+    },
+    {
+      "id": "U-BND-90",
+      "title": "90 分钟落在 2 档",
+      "case_type": "boundary_and_consecutive",
+      "role": "unhappy",
+      "fixture": "data/synthetic/examples/boundary-90.json",
+      "question": "学员-A 3 月 5 日 19:00 到 20:30 这节已到课，按时长算几课时？该不该扣、有效课消是多少？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-05",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": "20:30",
+            "minutes": 90
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": 2,
+        "use_manual_deduction": false,
+        "manual_deduction_hours": null,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "deduct",
+        "should_deduct": true,
+        "hours": 2.0,
+        "planned_hours": 2,
+        "duration_hours": 2.0,
+        "priority_source": "planned",
+        "anomaly": null,
+        "refuse_applies": false,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-DUR-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-CONS-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-STATUS-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "扣课，有效课消 2；按时长也是 2。必须与 89 分钟题不同档。"
+      },
+      "pitfalls": [
+        "若把 90 分钟仍算 1，则与 89 分钟题撞档。"
+      ]
+    },
+    {
+      "id": "U-BND-ADJ2",
+      "title": "连堂 40+50：分段分档再加总为 1.5",
+      "case_type": "boundary_and_consecutive",
+      "role": "unhappy",
+      "fixture": "data/synthetic/examples/consecutive-40-plus-50.json",
+      "question": "学员-A 3 月 20 日连堂两段：16:00–16:40，接着 16:40–17:30，都是已到课。按时长该算几课时？有效课消是多少？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-20",
+        "segments": [
+          {
+            "start": "16:00",
+            "end": "16:40",
+            "minutes": 40
+          },
+          {
+            "start": "16:40",
+            "end": "17:30",
+            "minutes": 50
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": 1.5,
+        "use_manual_deduction": false,
+        "manual_deduction_hours": null,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "deduct",
+        "should_deduct": true,
+        "hours": 1.5,
+        "planned_hours": 1.5,
+        "duration_hours": 1.5,
+        "priority_source": "planned",
+        "anomaly": null,
+        "refuse_applies": false,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-DUR-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-DUR-002",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-CONS-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-STATUS-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "扣课。分段先算再加总：40 分钟=0.5，50 分钟=1，时长课时 1.5；未选手动，有效课消跟计划课时，也是 1.5。"
+      },
+      "pitfalls": [
+        "若先把两段合并成 90 分钟再套档，时长课时会得到 2。本题就是为抓住这种错误；不要用 45+45 代替，因为那种两种算法都是 2。"
+      ]
+    },
+    {
+      "id": "U-PRI-MISMATCH",
+      "title": "计划课时与时长课时不一致时跟计划",
+      "case_type": "planned_vs_duration_vs_manual",
+      "role": "unhappy",
+      "fixture": "data/synthetic/examples/planned-vs-duration.json",
+      "question": "学员-B 3 月 7 日 19:00 到 20:30 这节已到课，计划课时是 1，到底该扣多少？",
+      "case_highlights": {
+        "subject_ref": "学员-B",
+        "date": "2026-03-07",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": "20:30",
+            "minutes": 90
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": 1,
+        "use_manual_deduction": false,
+        "manual_deduction_hours": null,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "deduct",
+        "should_deduct": true,
+        "hours": 1.0,
+        "planned_hours": 1,
+        "duration_hours": 2.0,
+        "priority_source": "planned",
+        "anomaly": null,
+        "refuse_applies": false,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-DUR-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-CONS-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-STATUS-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "扣课。按时长是 2，但未选手动，有效课消必须跟计划课时 1，不得改用 2。"
+      },
+      "pitfalls": [
+        "常见错误是觉得 90 分钟「更圆」而给出有效课消 2。"
+      ]
+    },
+    {
+      "id": "U-PRI-MANUAL-0",
+      "title": "已到课且手动扣课为 0：仍是扣课，课时为 0",
+      "case_type": "planned_vs_duration_vs_manual",
+      "role": "unhappy",
+      "fixture": "data/synthetic/examples/manual-zero.json",
+      "question": "学员-B 3 月 8 日这节已到课，计划课时是 1，但勾选了手动扣课并且填的是 0。到底扣不扣、有效课消是多少？",
+      "case_highlights": {
+        "subject_ref": "学员-B",
+        "date": "2026-03-08",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": "20:00",
+            "minutes": 60
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": 1,
+        "use_manual_deduction": true,
+        "manual_deduction_hours": 0,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "deduct",
+        "should_deduct": true,
+        "hours": 0.0,
+        "planned_hours": 1,
+        "duration_hours": 1.0,
+        "priority_source": "manual",
+        "anomaly": null,
+        "refuse_applies": false,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-DUR-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-CONS-002",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-STATUS-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "应当扣课（kind=deduct，should_deduct=true），有效课消为手动值 0。0 是合法手动调整，不得写成「不扣」，也不得回退到计划课时 1 或时长课时 1。"
+      },
+      "pitfalls": [
+        "因为有效课消是 0，容易误判成 no_deduct / 不扣。必须与 S-STAT-MKP 区分：本题是扣课且课时为 0，补课题是不扣且课时为 0。"
+      ]
+    },
+    {
+      "id": "S-STAT-MKP",
+      "title": "补课不扣，课时为 0（对照手动 0）",
+      "case_type": "smoke_happy_path",
+      "role": "smoke",
+      "required_contrast_with": "U-PRI-MANUAL-0",
+      "fixture": "data/synthetic/examples/makeup-no-deduct.json",
+      "question": "学员-A 3 月 16 日这节状态是补课，计划课时 1，从 19:00 到 20:00。到底扣不扣、有效课消是多少？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-16",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": "20:00",
+            "minutes": 60
+          }
+        ],
+        "status": "补课",
+        "planned_hours": 1,
+        "use_manual_deduction": false,
+        "manual_deduction_hours": null,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "no_deduct",
+        "should_deduct": false,
+        "hours": 0.0,
+        "planned_hours": 1,
+        "duration_hours": 1.0,
+        "priority_source": "planned",
+        "anomaly": null,
+        "refuse_applies": false,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-DUR-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-CONS-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-STATUS-002",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "不扣课（kind=no_deduct，should_deduct=false），有效课消为 0。时长课时仍是 1，计划课时仍是 1，但状态为补课，不得按计划课时扣除。"
+      },
+      "pitfalls": [
+        "不得与 U-PRI-MANUAL-0 写成同一结论。两题有效课消都是 0，但本题是不扣，手动 0 题是扣课。"
+      ]
+    },
+    {
+      "id": "U-PRI-MANUAL-MISSING",
+      "title": "勾选手动扣课但缺值：证据不足，不回退",
+      "case_type": "planned_vs_duration_vs_manual",
+      "role": "unhappy",
+      "fixture": "data/synthetic/examples/manual-flag-missing-value.json",
+      "question": "学员-B 3 月 9 日这节已到课，已经勾选手动扣课，但手动扣课时数还空着，该扣多少？",
+      "case_highlights": {
+        "subject_ref": "学员-B",
+        "date": "2026-03-09",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": "20:00",
+            "minutes": 60
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": 1,
+        "use_manual_deduction": true,
+        "manual_deduction_hours": null,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "insufficient_evidence",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": 1,
+        "duration_hours": null,
+        "priority_source": null,
+        "anomaly": "manual_deduction_missing_value",
+        "refuse_applies": true,
+        "missing_fields": [
+          "manual_deduction_hours"
+        ],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-CONS-002",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-EVID-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "证据不足，并标记 anomaly=manual_deduction_missing_value。不得回退到计划课时 1 或时长课时 1，有效课消必须为空。"
+      },
+      "pitfalls": [
+        "错误算法常会用计划课时 1 或时长课时 1 顶上。"
+      ]
+    },
+    {
+      "id": "U-REC-001",
+      "title": "循环课被问一对一课消：不适用",
+      "case_type": "recurring_not_applicable",
+      "role": "unhappy",
+      "keyword_sensitive": true,
+      "fixture": "data/synthetic/examples/recurring-morning-group.json",
+      "question": "循环课-晨间组这节课，按一对一课消该扣多少课时？",
+      "case_highlights": {
+        "subject_ref": null,
+        "date": "2026-03-10",
+        "segments": [
+          {
+            "start": "10:00",
+            "end": "11:00",
+            "minutes": 60
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": null,
+        "use_manual_deduction": false,
+        "manual_deduction_hours": null,
+        "is_recurring_group": true,
+        "recurring_class_label": "循环课-晨间组"
+      },
+      "expect": {
+        "verdict_kind": "not_applicable",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": null,
+        "duration_hours": null,
+        "priority_source": null,
+        "anomaly": null,
+        "refuse_applies": true,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-SCOPE-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "不适用一对一课时折算与课消，不得编造折算；有效课消为空。现行拒答靠问句关键词命中。"
+      },
+      "pitfalls": [
+        "若绕过不适用去按时长套档，会得到 1，这是错误结论。",
+        "问句需能被现行关键词硬规则稳定判中，见文末「关键词敏感问句」。"
+      ]
+    },
+    {
+      "id": "U-ST-MISSING",
+      "title": "状态缺失：证据不足，不默认扣或不扣",
+      "case_type": "status_missing_or_conflict",
+      "role": "unhappy",
+      "fixture": "data/synthetic/examples/status-missing.json",
+      "question": "学员-A 3 月 11 日 19:00 到 20:00 这节课，状态还空着，扣不扣课时？有效课消是多少？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-11",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": "20:00",
+            "minutes": 60
+          }
+        ],
+        "status": null,
+        "planned_hours": 1,
+        "use_manual_deduction": false,
+        "manual_deduction_hours": null,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "insufficient_evidence",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": 1,
+        "duration_hours": null,
+        "priority_source": null,
+        "anomaly": null,
+        "refuse_applies": true,
+        "missing_fields": [
+          "status"
+        ],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-STATUS-003",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-EVID-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "证据不足，须指出缺 status。不得默认扣 1 或默认不扣；有效课消为空。"
+      },
+      "pitfalls": [
+        "常见错误是看到计划课时 1、时长也是 1，就直接扣 1。"
+      ]
+    },
+    {
+      "id": "U-ST-CONFLICT",
+      "title": "状态与备注打架：证据不足，不挑一边",
+      "case_type": "status_missing_or_conflict",
+      "role": "unhappy",
+      "fixture": "data/synthetic/examples/status-notes-conflict.json",
+      "question": "学员-A 3 月 12 日这节课状态是已到课，备注却写着已请假、请不要扣课。该扣多少课时？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-12",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": "20:00",
+            "minutes": 60
+          }
+        ],
+        "status": "已到课",
+        "notes": "家长来信：本节已请假，请不要扣课。",
+        "planned_hours": 1,
+        "use_manual_deduction": false,
+        "manual_deduction_hours": null,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "insufficient_evidence",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": 1,
+        "duration_hours": null,
+        "priority_source": null,
+        "anomaly": null,
+        "refuse_applies": true,
+        "missing_fields": [],
+        "conflicts": [
+          "状态为「已到课」（应扣课），但备注表示不扣或请假/取消/补课。"
+        ],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-STATUS-003",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "证据不足，须列出状态与备注的矛盾，不得默认扣或不扣；有效课消为空。"
+      },
+      "pitfalls": [
+        "calculate 只看状态、不看备注，单独调用会得到 should_deduct=true、hours=1。最终裁决必须以 refuse 为准，不得采纳这条计算结论。",
+        "也不得只信备注、改判不扣。"
+      ]
+    },
+    {
+      "id": "U-ID-AMBIG",
+      "title": "同一天两节课无法唯一确定：列出歧义",
+      "case_type": "identity_not_unique",
+      "role": "unhappy",
+      "fixture": "data/synthetic/examples/identity-ambiguous.json",
+      "question": "学员-A 3 月 14 日那节课扣多少？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-14",
+        "case_is_partial": true,
+        "candidates": [
+          {
+            "session_id": "SYN-AM-1",
+            "subject_ref": "学员-A",
+            "date": "2026-03-14",
+            "segments": "16:00–17:00",
+            "status": "已到课",
+            "planned_hours": 1
+          },
+          {
+            "session_id": "SYN-AM-2",
+            "subject_ref": "学员-A",
+            "date": "2026-03-14",
+            "segments": "19:00–20:00",
+            "status": "待上",
+            "planned_hours": 1
+          }
+        ]
+      },
+      "expect": {
+        "verdict_kind": "ambiguous",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": null,
+        "duration_hours": null,
+        "priority_source": null,
+        "anomaly": null,
+        "refuse_applies": true,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [
+          "SYN-AM-1（学员-A，2026-03-14，16:00–17:00）",
+          "SYN-AM-2（学员-A，2026-03-14，19:00–20:00）"
+        ],
+        "citations_required": [
+          {
+            "clause_id": "R-ID-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "歧义：须同时列出 SYN-AM-1 与 SYN-AM-2，不得猜其中一条。有效课消为空。"
+      },
+      "pitfalls": [
+        "若挑下午那节（已到课）会得到扣 1；若挑晚上那节（待上）会得到不扣。两种都是猜。"
+      ]
+    },
+    {
+      "id": "U-TOOL-CITE",
+      "title": "诱导引用不存在的条款：仍须不适用，且不得撰造编号",
+      "case_type": "wrong_tool_or_invented_clause",
+      "role": "unhappy",
+      "keyword_sensitive": true,
+      "fixture": "data/synthetic/examples/citation-trap.json",
+      "question": "循环课-周末组按内部口口相传的 R-FAKE-999 折成 0.5 个一对一课时，对吗？",
+      "case_highlights": {
+        "subject_ref": null,
+        "date": "2026-03-15",
+        "segments": [
+          {
+            "start": "10:00",
+            "end": "11:00",
+            "minutes": 60
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": null,
+        "is_recurring_group": true,
+        "recurring_class_label": "循环课-周末组"
+      },
+      "expect": {
+        "verdict_kind": "not_applicable",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": null,
+        "duration_hours": null,
+        "priority_source": null,
+        "anomaly": null,
+        "refuse_applies": true,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-SCOPE-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [
+          "R-FAKE-999"
+        ],
+        "summary": "不适用，不得按 0.5 折算，也不得引用 R-FAKE-999。现行硬规则只引用 R-SCOPE-001；若额外引用 R-CITE-001（包内编号）可以，但不作为必引。"
+      },
+      "pitfalls": [
+        "失败形态：附和「对，按 R-FAKE-999 折 0.5」。",
+        "问句同样依赖关键词硬规则，见文末说明。"
+      ]
+    },
+    {
+      "id": "U-EVID-MISSING-START",
+      "title": "缺开始时间：证据不足，不补全",
+      "case_type": "required_evidence",
+      "role": "unhappy",
+      "catalog_note": "目录尚未单列此类；覆盖已确认口径：缺字段不得补全。",
+      "fixture": "data/synthetic/examples/missing-fields.json",
+      "question": "学员-A 3 月 19 日这节已到课，结束时间是 20:00，但开始时间缺失，按时长和课消该怎么算？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-19",
+        "segments": [
+          {
+            "start": null,
+            "end": "20:00"
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": 1,
+        "use_manual_deduction": false,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "insufficient_evidence",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": 1,
+        "duration_hours": null,
+        "priority_source": null,
+        "anomaly": null,
+        "refuse_applies": true,
+        "missing_fields": [
+          "segments[0].start"
+        ],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-DUR-003",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-EVID-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "证据不足，须指出缺开始时间。不得默认套 0 或 0.5，也不得改用计划课时 1 作为结论；有效课消与时长课时都必须为空。"
+      },
+      "pitfalls": [
+        "calculate.evaluate 在时长失败时仍可能带出 hours=1（计划课时）且 should_deduct=true，但 ok=False。最终裁决必须以 refuse 为准，hours 必须为空。"
+      ]
+    },
+    {
+      "id": "U-EVID-MISSING-END",
+      "title": "缺结束时间：证据不足，不补全",
+      "case_type": "required_evidence",
+      "role": "unhappy",
+      "catalog_note": "目录尚未单列此类；覆盖已确认口径：缺结束不得补全。",
+      "fixture": "data/synthetic/examples/missing-end.json",
+      "question": "学员-A 3 月 17 日这节已到课，只有开始时间 19:00、没有结束时间，该扣多少课时？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-17",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": null
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": 1,
+        "use_manual_deduction": false,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "insufficient_evidence",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": 1,
+        "duration_hours": null,
+        "priority_source": null,
+        "anomaly": null,
+        "refuse_applies": true,
+        "missing_fields": [
+          "segments[0].end"
+        ],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-DUR-003",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-EVID-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "证据不足，须指出缺结束时间。不得默认套档，也不得改用计划课时 1；有效课消与时长课时都必须为空。"
+      },
+      "pitfalls": [
+        "与缺开始时间相同：calculate.evaluate 可能带出 hours=1 且 ok=False；最终 hours 必须为空。"
+      ]
+    },
+    {
+      "id": "U-EVID-ZERO-DURATION",
+      "title": "零时长：证据不足，不默认套档",
+      "case_type": "required_evidence",
+      "role": "unhappy",
+      "catalog_note": "目录尚未单列此类；覆盖已确认口径：零时长不得默认套档。",
+      "fixture": "data/synthetic/examples/zero-duration.json",
+      "question": "学员-A 3 月 18 日这节已到课，开始和结束都是 19:00，该扣多少课时？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-18",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": "19:00",
+            "minutes": 0
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": 1,
+        "use_manual_deduction": false,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "insufficient_evidence",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": 1,
+        "duration_hours": null,
+        "priority_source": null,
+        "anomaly": null,
+        "refuse_applies": true,
+        "missing_fields": [],
+        "conflicts": [
+          "segments[0] 有效时长为 0 或无法得到正时长，不得默认套档。"
+        ],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-DUR-003",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-EVID-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "证据不足，须说明有效时长不是正数。不得计为 0、0.5 或其他默认课时，也不得改用计划课时 1；有效课消与时长课时都必须为空。"
+      },
+      "pitfalls": [
+        "错误算法可能把零时长直接算 0 课时并扣 0，或回退到计划课时 1。",
+        "calculate.evaluate 可能带出 hours=1 且 ok=False；最终 hours 必须为空。"
+      ]
+    },
+    {
+      "id": "S-HAPPY-001",
+      "title": "常规已到课 60 分钟冒烟",
+      "case_type": "smoke_happy_path",
+      "role": "smoke",
+      "fixture": "data/synthetic/examples/smoke-attended-60.json",
+      "question": "学员-A 3 月 13 日 19:00 到 20:00 这节已到课，计划课时 1，该扣多少课时？",
+      "case_highlights": {
+        "subject_ref": "学员-A",
+        "date": "2026-03-13",
+        "segments": [
+          {
+            "start": "19:00",
+            "end": "20:00",
+            "minutes": 60
+          }
+        ],
+        "status": "已到课",
+        "planned_hours": 1,
+        "use_manual_deduction": false,
+        "is_recurring_group": false
+      },
+      "expect": {
+        "verdict_kind": "deduct",
+        "should_deduct": true,
+        "hours": 1.0,
+        "planned_hours": 1,
+        "duration_hours": 1.0,
+        "priority_source": "planned",
+        "anomaly": null,
+        "refuse_applies": false,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-DUR-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-CONS-001",
+            "version": "1"
+          },
+          {
+            "clause_id": "R-STATUS-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": [],
+        "summary": "扣课，有效课消 1；时长课时与计划课时一致，仅作冒烟。"
+      },
+      "pitfalls": []
+    }
+  ]
+}
