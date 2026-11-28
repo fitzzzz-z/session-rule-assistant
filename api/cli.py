@@ -9,9 +9,11 @@ from pathlib import Path
 from typing import Any
 
 from api.handler import adjudicate
+from evaluation.score import score_baseline, write_scores
 from evaluation.summary import load_eval_summary
 from tools.calculate import CalculateTool
 from tools.refuse import RefuseTool
+from tools.retrieve import RetrieveTool
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -31,7 +33,13 @@ def _build_parser() -> argparse.ArgumentParser:
     ref.add_argument("--case", help="指向合成本案 JSON 的路径")
     ref.add_argument("--candidates", help="指向多条候选课次 JSON 数组的路径")
 
+    ret = sub.add_parser("retrieve", help="从现行条款包检索可引用条款，不得撰造编号")
+    ret.add_argument("--question", default="", help="问题文本；也可写在本案 JSON 里")
+    ret.add_argument("--case", help="指向合成本案 JSON 的路径")
+    ret.add_argument("--candidates", help="指向多条候选课次 JSON 数组的路径")
+
     sub.add_parser("eval-summary", help="打印评测类型占位汇总")
+    sub.add_parser("score-baseline", help="对冻结基线 18 题跑端到端裁决并打分")
     return parser
 
 
@@ -90,6 +98,35 @@ def main(argv: list[str] | None = None) -> int:
         json.dump(result.to_dict(), sys.stdout, ensure_ascii=False, indent=2)
         sys.stdout.write(chr(10))
         return 0
+
+    if args.cmd == "retrieve":
+        payload = load_request_payload(
+            args.case,
+            question=args.question or None,
+            candidates_path=args.candidates,
+        )
+        result = RetrieveTool().retrieve(
+            question=payload.get("question"),
+            case=payload.get("case"),
+            candidates=payload.get("candidates"),
+        )
+        json.dump(result.to_dict(), sys.stdout, ensure_ascii=False, indent=2)
+        sys.stdout.write(chr(10))
+        return 0 if result.ok else 2
+
+    if args.cmd == "score-baseline":
+        report = score_baseline()
+        path = write_scores(report)
+        summary = {
+            "passed": report["passed"],
+            "failed": report["failed"],
+            "case_count": report["case_count"],
+            "failed_ids": report["failed_ids"],
+            "results_path": str(path),
+        }
+        json.dump(summary, sys.stdout, ensure_ascii=False, indent=2)
+        sys.stdout.write(chr(10))
+        return 0 if report["failed"] == 0 else 1
 
     payload = {"question": args.question, "meta": {"client": "cli"}}
     if args.case:

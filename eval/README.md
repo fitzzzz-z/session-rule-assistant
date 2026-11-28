@@ -10,4 +10,10 @@
 python3 eval/baseline/check_baseline.py
 ```
 
-当前没有可执行的编排器打分器；`evaluation/summary.py` 只给评测页提供占位汇总。
+对冻结基线做端到端裁决打分（结果写入 `candidate/results/`，不得写回 `baseline/`）：
+
+```bash
+python3 eval/baseline/score_e2e.py
+```
+
+评测页仍走 `evaluation/summary.py` 的类型占位汇总，本步未接线到真实跑分。

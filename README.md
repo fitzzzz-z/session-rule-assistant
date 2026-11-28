@@ -24,15 +24,19 @@ cd /workspace/session-rule-assistant
 # 硬规则测试（计算与拒答；不需要额外依赖）
 python3 -m unittest discover -s tests -v
 
-# 复核已冻结基线期望（不是编排器打分）
+# 复核已冻结基线期望与硬规则是否一致（不是编排器打分）
 python3 eval/baseline/check_baseline.py
 
-# 直接调用计算 / 拒答硬规则（不经过尚未完成的编排器）
+# 单独调用检索 / 计算 / 拒答
+python3 -m api.cli retrieve --question "这节课扣多少课时？" --case data/synthetic/examples/boundary-44.json
 python3 -m api.cli calculate --case data/synthetic/examples/boundary-44.json
 python3 -m api.cli refuse --question "这节课扣多少课时？" --case data/synthetic/examples/recurring-morning-group.json
 
-# 端到端裁决仍是骨架占位，不会做完整分流
+# 端到端裁决（编排器）
 python3 -m api.cli adjudicate --question "这节课扣多少课时？" --case data/synthetic/examples/boundary-44.json
+
+# 对冻结基线 18 题做端到端打分（结果写入 eval/candidate/results/，不写回基线）
+python3 eval/baseline/score_e2e.py
 
 # 同时起本地接口，打开裁决台
 python3 -m api.server
@@ -52,8 +56,8 @@ python3 -m api.server
 | `docs/架构与设计约束.md` | 一页制约束与整体架构 |
 | `rules/` | 条款 schema 与草稿条款 |
 | `schema/` | 课次固定字段 |
-| `tools/` | 检索占位；计算与拒答已实现为确定性硬规则 |
-| `orchestrator/` | 编排入口（可替换，现为占位） |
+| `tools/` | 检索、计算与拒答：检索只返回条款包中的编号 |
+| `orchestrator/` | 编排入口（可替换；按固定顺序分流拒答 / 检索 / 计算） |
 | `trace/` | 依据链结构 |
 | `eval/` | 评测用例类型与已冻结基线（只读，18 题） |
 | `api/` | CLI 与 Web 共用的请求/响应合同 |

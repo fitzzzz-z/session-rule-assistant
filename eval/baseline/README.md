@@ -15,3 +15,9 @@ python3 eval/baseline/check_baseline.py
 ```
 
 也可：`python3 eval/candidate/check_pending_freeze.py --cases eval/baseline/cases.json`
+
+对编排器做端到端打分。跑分结果写入 `../candidate/results/e2e-scores.json`，不得在本目录写入或覆盖 `scores.json`：
+
+```bash
+python3 eval/baseline/score_e2e.py
+```

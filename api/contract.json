@@ -47,14 +47,15 @@
           ],
           "ambiguities": [
             "string"
-          ]
+          ],
+          "anomaly": "string | null，可选；如手动扣课缺值时的异常标记"
         }
       }
     },
     "eval_summary": {
       "method": "GET",
       "path": "/api/eval/summary",
-      "description": "评测页使用的汇总。基线分数只读；骨架阶段返回用例类型占位。"
+      "description": "评测页使用的汇总。基线分数只读，不得写回 baseline/；骨架评测页仍返回类型占位。"
     }
   }
 }
