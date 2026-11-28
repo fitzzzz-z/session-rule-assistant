@@ -24,6 +24,9 @@ cd /workspace/session-rule-assistant
 # 硬规则测试（计算与拒答；不需要额外依赖）
 python3 -m unittest discover -s tests -v
 
+# 复核已冻结基线期望（不是编排器打分）
+python3 eval/baseline/check_baseline.py
+
 # 直接调用计算 / 拒答硬规则（不经过尚未完成的编排器）
 python3 -m api.cli calculate --case data/synthetic/examples/boundary-44.json
 python3 -m api.cli refuse --question "这节课扣多少课时？" --case data/synthetic/examples/recurring-morning-group.json
@@ -52,7 +55,7 @@ python3 -m api.server
 | `tools/` | 检索占位；计算与拒答已实现为确定性硬规则 |
 | `orchestrator/` | 编排入口（可替换，现为占位） |
 | `trace/` | 依据链结构 |
-| `eval/` | 评测用例类型占位；正式基线只读 |
+| `eval/` | 评测用例类型与已冻结基线（只读，18 题） |
 | `api/` | CLI 与 Web 共用的请求/响应合同 |
 | `web/` | 裁决台 UI 占位 |
 | `data/synthetic/` | 合成数据佔位 |

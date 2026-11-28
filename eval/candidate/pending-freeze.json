@@ -1,13 +1,13 @@
 {
   "name": "session-rule-assistant-pending-freeze",
-  "status": "pending_acceptance",
-  "baseline_policy": "不得写入 eval/baseline/，须用户验收后再冻结。",
+  "status": "promoted_to_baseline",
+  "baseline_policy": "已升格为正式基线 eval/baseline/cases.json。本题集作为起草痕迹保留；正式期望以基线为准，后续改口径不得改基线，也不得改这里的题面与期望来「适应」新实现。",
   "pack_id": "public-session-rules",
   "pack_version": "1-draft",
   "notes": [
     "18 题，覆盖 catalog.json 六类不开心路径各至少 1 题，外加必要的分档/优先级/证据题与冒烟。",
     "未收入 catalog 占位题 U-BND-ADJ（45+45），因为它不能区分「先分段再加总」与「先合并再套档」。改用 U-BND-ADJ2（40+50）。",
-    "U-EVID-* 为已确认口径要求的证据题，catalog 尚未单列类型。",
+    "U-EVID-* 为已确认口径要求的证据题；冻结时已写入 catalog 类型 required_evidence。",
     "S-STAT-MKP 是与 U-PRI-MANUAL-0 对照的必要冒烟题：同为 hours=0，结论分别是不扣与扣课。",
     "预期结论与现行 calculate/refuse 硬规则一致；拒答题以 refuse 为准，不采用 calculate 在 ok=False 时可能带出的 hours。",
     "引用条款必须来自现行条款包；禁止撰造编号。"
@@ -1005,5 +1005,6 @@
       },
       "pitfalls": []
     }
-  ]
+  ],
+  "promoted_to": "eval/baseline/cases.json"
 }

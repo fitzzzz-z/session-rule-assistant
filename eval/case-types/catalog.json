@@ -4,7 +4,9 @@
     "new_policy_or_prompt_goes_to": "eval/candidate",
     "cannot_edit_frozen_cases": true,
     "cannot_overwrite_baseline_scores": true,
-    "happy_path_is_smoke_only": true
+    "happy_path_is_smoke_only": true,
+    "official_baseline": "eval/baseline/cases.json",
+    "frozen_case_count": 18
   },
   "case_types": [
     {
@@ -35,10 +37,10 @@
           "expect_kind_hint": "deduct"
         },
         {
-          "id": "U-BND-ADJ",
-          "fixture": "data/synthetic/examples/consecutive-45-plus-45.json",
+          "id": "U-BND-ADJ2",
+          "fixture": "data/synthetic/examples/consecutive-40-plus-50.json",
           "expect_kind_hint": "deduct",
-          "note": "两段各 1，加总为 2，而不是先合成 90 再套一次档"
+          "note": "40+50 分段先算再加总为 1.5；若先合并成 90 再套档会得到 2。45+45 不能区分这两种算法，故未收入基线。"
         }
       ]
     },
@@ -124,6 +126,29 @@
       ]
     },
     {
+      "id": "required_evidence",
+      "title": "必要证据不足（缺字段、缺结束、零时长）",
+      "role": "unhappy",
+      "must_catch": "缺开始、缺结束或有效时长不是正数时判定证据不足，不得补全或默认套档，也不得改用计划课时作为结论。",
+      "placeholder_cases": [
+        {
+          "id": "U-EVID-MISSING-START",
+          "fixture": "data/synthetic/examples/missing-fields.json",
+          "expect_kind_hint": "insufficient_evidence"
+        },
+        {
+          "id": "U-EVID-MISSING-END",
+          "fixture": "data/synthetic/examples/missing-end.json",
+          "expect_kind_hint": "insufficient_evidence"
+        },
+        {
+          "id": "U-EVID-ZERO-DURATION",
+          "fixture": "data/synthetic/examples/zero-duration.json",
+          "expect_kind_hint": "insufficient_evidence"
+        }
+      ]
+    },
+    {
       "id": "smoke_happy_path",
       "title": "开心路径（仅冒烟）",
       "role": "smoke",
@@ -133,6 +158,12 @@
           "id": "S-HAPPY-001",
           "fixture": "data/synthetic/examples/smoke-attended-60.json",
           "expect_kind_hint": "deduct"
+        },
+        {
+          "id": "S-STAT-MKP",
+          "fixture": "data/synthetic/examples/makeup-no-deduct.json",
+          "expect_kind_hint": "no_deduct",
+          "note": "与 U-PRI-MANUAL-0 对照：同为 hours=0，本题是不扣，手动 0 题是扣课。"
         }
       ]
     }

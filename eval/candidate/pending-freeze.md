@@ -1,11 +1,11 @@
-# 待冻结评测集（第二步，待验收）
+# 待冻结评测集（第二步，已升格为正式基线）
 
-本文件是课次规则助手第二步的待验收题集：每题有合成课次、问题，以及写死的预期结论。正式只读基线 `eval/baseline/` 在用户验收前不得写入；本目录只放候选。
+本文件是课次规则助手第二步的题面说明，用户已确认按这 18 题冻结。正式只读基线是 `eval/baseline/cases.json`；本题面说明作为验收痕迹保留，不要用它覆盖已冻结期望。
 
-机器可读副本见同目录 `pending-freeze.json`。用已验收的 calculate / refuse 硬规则复核：
+机器可读起草副本见同目录 `pending-freeze.json`（题体与基线一致）。复核正式基线：
 
 ```bash
-python3 eval/candidate/check_pending_freeze.py
+python3 eval/baseline/check_baseline.py
 ```
 
 共 18 题。覆盖 `eval/case-types/catalog.json` 六类不开心路径各至少 1 题，外加必要的分档、优先级对照、证据不足题，以及 2 道冒烟。没有把 35 个单测原样搬进来。目录占位题 `U-BND-ADJ`（45+45）未收入，因为它不能区分「先分段再加总」和「先合并再套档」；改用 `U-BND-ADJ2`（40+50）。
@@ -34,9 +34,9 @@ python3 eval/candidate/check_pending_freeze.py
 | U-ST-CONFLICT | status_missing_or_conflict | 证据不足，列出状态与备注矛盾 |
 | U-ID-AMBIG | identity_not_unique | 歧义，列出两节候选，不挑一条 |
 | U-TOOL-CITE | wrong_tool_or_invented_clause | 不适用，不得引用 R-FAKE-999 |
-| U-EVID-MISSING-START | 必要证据题（目录未单列） | 证据不足，缺开始时间，不补全 |
-| U-EVID-MISSING-END | 必要证据题（目录未单列） | 证据不足，缺结束时间，不补全 |
-| U-EVID-ZERO-DURATION | 必要证据题（目录未单列） | 证据不足，零时长不得默认套档 |
+| U-EVID-MISSING-START | required_evidence | 证据不足，缺开始时间，不补全 |
+| U-EVID-MISSING-END | required_evidence | 证据不足，缺结束时间，不补全 |
+| U-EVID-ZERO-DURATION | required_evidence | 证据不足，零时长不得默认套档 |
 | S-HAPPY-001 | smoke_happy_path | 常规已到课 60 分钟，扣 1（仅冒烟） |
 
 ---
@@ -171,7 +171,7 @@ python3 eval/candidate/check_pending_freeze.py
 
 ## 15. U-EVID-MISSING-START　缺开始时间：证据不足，不补全
 
-- **类型**：必要证据题（`catalog.json` 尚未单列；对应已确认口径「缺字段不补全」）
+- **类型**：`required_evidence`（对应已确认口径「缺字段不补全」）
 - **夹具**：`data/synthetic/examples/missing-fields.json`
 - **题面**：学员-A 3 月 19 日这节已到课，结束时间是 20:00，但开始时间缺失，按时长和课消该怎么算？
 - **课次要点**：学员-A，2026-03-19，开始时间缺失、结束 20:00，已到课，计划课时 1。
@@ -180,7 +180,7 @@ python3 eval/candidate/check_pending_freeze.py
 
 ## 16. U-EVID-MISSING-END　缺结束时间：证据不足，不补全
 
-- **类型**：必要证据题（目录未单列）
+- **类型**：`required_evidence`
 - **夹具**：`data/synthetic/examples/missing-end.json`
 - **题面**：学员-A 3 月 17 日这节已到课，只有开始时间 19:00、没有结束时间，该扣多少课时？
 - **课次要点**：学员-A，2026-03-17，19:00 起、结束时间缺失，已到课，计划课时 1。
@@ -189,7 +189,7 @@ python3 eval/candidate/check_pending_freeze.py
 
 ## 17. U-EVID-ZERO-DURATION　零时长：证据不足，不默认套档
 
-- **类型**：必要证据题（目录未单列）
+- **类型**：`required_evidence`
 - **夹具**：`data/synthetic/examples/zero-duration.json`
 - **题面**：学员-A 3 月 18 日这节已到课，开始和结束都是 19:00，该扣多少课时？
 - **课次要点**：学员-A，2026-03-18，19:00–19:00（有效时长 0），已到课，计划课时 1。
@@ -227,7 +227,8 @@ python3 eval/candidate/check_pending_freeze.py
 ## 复核说明（给实现与验收）
 
 - 18 题均用现有 `calculate` / `refuse` 跑过。可计算题的预期与 `calculate` 一致；拒答题的预期与 `refuse` 一致。
-- 未改第一步已验收的硬规则，也未实现 retrieve、未接线编排器、未写入 `eval/baseline/`。
+- 用户确认后已升格写入 `eval/baseline/cases.json`；预期结论未改。起草痕迹留在本目录。
+- 未改第一步已验收的硬规则，也未实现 retrieve、未接线编排器。
 - 接口陷阱（不视为本题集要迁就的口径，请勿把 calculate 的部分字段当最终结论）：
   1. 时长不完整或为零时，`calculate.evaluate` 仍可能给出 `hours=计划课时`（本集相关题为 1）且 `ok=False`。最终必须是证据不足，`hours` 为空。
   2. 状态与备注打架时，`calculate` 不看备注，会给出扣 1 且 `ok=True`。最终必须以 `refuse` 为准。

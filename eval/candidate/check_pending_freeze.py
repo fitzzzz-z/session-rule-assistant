@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Re-check pending-freeze expected conclusions against calculate/refuse hard rules.
+"""Re-check a case file's expected conclusions against calculate/refuse hard rules.
 
 This is not a scorer for the (still unimplemented) orchestrator. It only verifies
-that the draft expected verdicts match the already-accepted hard rules.
+that expected verdicts match the already-accepted hard rules.
 Refusal cases are judged by refuse; calculate output is not allowed to override
 them, including a non-null hours field when ok is False.
+
+Default file is pending-freeze.json. To check the frozen baseline:
+
+    python3 eval/baseline/check_baseline.py
+    python3 eval/candidate/check_pending_freeze.py --cases eval/baseline/cases.json
 """
 
 from __future__ import annotations
@@ -132,18 +137,35 @@ def check_case(item: dict[str, Any]) -> list[str]:
     return [f"{cid}: {message}" for message in errors]
 
 
-def main() -> int:
-    payload = json.loads(PENDING.read_text(encoding="utf-8"))
+def check_file(path: Path, label: str | None = None) -> int:
+    payload = json.loads(path.read_text(encoding="utf-8"))
     errors: list[str] = []
     for item in payload["cases"]:
         errors.extend(check_case(item))
+    name = label or path.as_posix()
     if errors:
-        print("pending-freeze 与硬规则不一致：")
+        print(f"{name} 与硬规则不一致：")
         for message in errors:
             print(f"- {message}")
         return 1
-    print(f"pending-freeze 与硬规则一致：{len(payload['cases'])} 题。")
+    print(f"{name} 与硬规则一致：{len(payload['cases'])} 题。")
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="用 calculate/refuse 硬规则复核评测期望")
+    parser.add_argument(
+        "--cases",
+        type=Path,
+        default=PENDING,
+        help="含 cases 数组的 JSON（默认本目录 pending-freeze.json）",
+    )
+    parser.add_argument("--label", default=None, help="报告里使用的名称")
+    args = parser.parse_args(argv)
+    path = args.cases if args.cases.is_absolute() else (ROOT / args.cases)
+    return check_file(path, label=args.label or path.as_posix())
 
 
 if __name__ == "__main__":
