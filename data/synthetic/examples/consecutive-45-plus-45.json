@@ -1,0 +1,20 @@
+{
+  "session_id": "SYN-ADJ",
+  "subject_ref": "学员-A",
+  "date": "2026-03-06",
+  "segments": [
+    {
+      "start": "16:00",
+      "end": "16:45"
+    },
+    {
+      "start": "16:45",
+      "end": "17:30"
+    }
+  ],
+  "status": "已到课",
+  "planned_hours": 2,
+  "use_manual_deduction": false,
+  "is_recurring_group": false,
+  "timezone": "Asia/Shanghai"
+}

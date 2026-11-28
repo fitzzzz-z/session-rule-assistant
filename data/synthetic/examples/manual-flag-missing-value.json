@@ -1,0 +1,17 @@
+{
+  "session_id": "SYN-MM",
+  "subject_ref": "学员-B",
+  "date": "2026-03-09",
+  "segments": [
+    {
+      "start": "19:00",
+      "end": "20:00"
+    }
+  ],
+  "status": "已到课",
+  "planned_hours": 1,
+  "use_manual_deduction": true,
+  "manual_deduction_hours": null,
+  "is_recurring_group": false,
+  "timezone": "Asia/Shanghai"
+}

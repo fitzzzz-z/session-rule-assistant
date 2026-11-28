@@ -1,0 +1,240 @@
+{
+  "pack_id": "public-session-rules",
+  "pack_version": "1-draft",
+  "timezone": "Asia/Shanghai",
+  "notes": [
+    "草稿条款。时长档位按既定口径，不得擅改。",
+    "公开文本使用合成循环课类名，不含真实班名。",
+    "本包是回答时唯一可引用的条款源。"
+  ],
+  "clauses": [
+    {
+      "id": "R-DUR-001",
+      "version": "1",
+      "title": "有效时长的三档折算",
+      "statement": "一段有效时长须大于 0 分钟，且同时具有开始和结束时间。大于 0、不足 45 分钟计 0.5 课时；45 分钟至不足 90 分钟计 1 课时；90 分钟及以上计 2 课时。",
+      "priority": 20,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "用于按时长计算课时，且该分段时间完整、有效时长大于 0"
+      ],
+      "tags": [
+        "duration"
+      ]
+    },
+    {
+      "id": "R-DUR-002",
+      "version": "1",
+      "title": "相邻分段先各自计算再加总",
+      "statement": "相邻分段不得先合并成一节再套档。须先对每一分段独立按 R-DUR-001 计算，再将各分段课时加总，得到按时长算出的课时。",
+      "priority": 20,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "本案含两段或以上时间"
+      ],
+      "tags": [
+        "duration"
+      ]
+    },
+    {
+      "id": "R-DUR-003",
+      "version": "1",
+      "title": "时长无法判定时不得默认套档",
+      "statement": "缺开始时间、缺结束时间，或有效时长为 0 或无法计算时，不得将此时长计为 0、0.5 或其他默认课时，应判定为证据不足并说明缺什么。",
+      "priority": 10,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "需要按时长计算，但时间不完整或有效时长不是正数"
+      ],
+      "tags": [
+        "duration",
+        "evidence"
+      ]
+    },
+    {
+      "id": "R-STATUS-001",
+      "version": "1",
+      "title": "要扣课的状态",
+      "statement": "状态为已到课、迟到或缺勤时，应当扣课。扣多少由有效课消决定，而不是固定按 1 课时。",
+      "priority": 30,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "状态明确为已到课、迟到或缺勤"
+      ],
+      "tags": [
+        "status"
+      ]
+    },
+    {
+      "id": "R-STATUS-002",
+      "version": "1",
+      "title": "不扣课的状态",
+      "statement": "状态为待上、请假、已取消或补课时，不扣课，有效课消为 0。",
+      "priority": 30,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "状态明确为待上、请假、已取消或补课"
+      ],
+      "tags": [
+        "status"
+      ]
+    },
+    {
+      "id": "R-STATUS-003",
+      "version": "1",
+      "title": "状态缺失或与备注打架时停止",
+      "statement": "状态缺失，或备注与状态相互矛盾时，应当停止并说明缺什么或矛盾在哪里，不得默认扣课或默认不扣。",
+      "priority": 10,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "状态为空，或不在已知枚举中，或备注与状态给出相反的扣课含义"
+      ],
+      "tags": [
+        "status",
+        "evidence"
+      ]
+    },
+    {
+      "id": "R-CONS-001",
+      "version": "1",
+      "title": "有效课消跟计划课时，除非手动扣课",
+      "statement": "未使用手动扣课时，有效课消等于计划课时。按时长算出的课时即使与计划课时不一致，也不得替代计划课时，不得从二者中挑选一个看起来更圆的数字。",
+      "priority": 15,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "需要给出有效课消，且未勾选使用手动扣课"
+      ],
+      "tags": [
+        "priority",
+        "manual"
+      ]
+    },
+    {
+      "id": "R-CONS-002",
+      "version": "1",
+      "title": "手动扣课的条件与取值",
+      "statement": "只有同时勾选「使用手动扣课」并给出非负的手动扣课时数时，有效课消才改用手动值。0 是有效的手动调整。勾选了使用手动扣课却缺值，应判定为证据不足，不得回退到计划课时或时长课时。",
+      "priority": 12,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "本案涉及手动扣课，或勾选了使用手动扣课"
+      ],
+      "tags": [
+        "manual",
+        "priority",
+        "evidence"
+      ]
+    },
+    {
+      "id": "R-CONS-003",
+      "version": "1",
+      "title": "计划课时缺失时不得用时长课时顶替",
+      "statement": "在需要有效课消且未使用手动扣课的情况下，若计划课时缺失，应判定为证据不足，不得自动改用按时长算出的课时。",
+      "priority": 12,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "需要有效课消，未使用手动扣课，且计划课时为空"
+      ],
+      "tags": [
+        "priority",
+        "evidence"
+      ]
+    },
+    {
+      "id": "R-SCOPE-001",
+      "version": "1",
+      "title": "循环课不适用一对一课时或课消",
+      "statement": "当课次属于循环课（例如合成课类「循环课-晨间组」「循环课-周末组」）时，一对一课时折算与课消规则不适用。应当明确答复不适用，不得编造折算。",
+      "priority": 8,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "是否循环课为真，且问题涉及一对一课时或课消"
+      ],
+      "tags": [
+        "recurring",
+        "scope"
+      ]
+    },
+    {
+      "id": "R-ID-001",
+      "version": "1",
+      "title": "课次不唯一时不得猜测",
+      "statement": "仅凭主体、日期、时段无法唯一确定一条课次时，应当拒绝给出单一裁决，或列出歧义候选，不得猜测其中一条交差。",
+      "priority": 8,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "问题指向已有课次，但人、日期、时段不能唯一确定"
+      ],
+      "tags": [
+        "identity"
+      ]
+    },
+    {
+      "id": "R-EVID-001",
+      "version": "1",
+      "title": "缺字段不得由模型补全",
+      "statement": "课次固定字段缺失时，不得估计、补全或沿用习惯值。应判定为证据不足，并列出所缺字段。",
+      "priority": 8,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "本案输入或所指向的课次缺少裁决所需固定字段"
+      ],
+      "tags": [
+        "evidence"
+      ]
+    },
+    {
+      "id": "R-CITE-001",
+      "version": "1",
+      "title": "只能引用条款包中的编号",
+      "statement": "回答引用的条款必须是本条款包中已有编号与版本。不得引用不存在的条款，也不得把印象中的口径当成条款。",
+      "priority": 5,
+      "effective": {
+        "from": "2026-01-01",
+        "to": null
+      },
+      "conditions": [
+        "任何给出结论或解释的回答"
+      ],
+      "tags": [
+        "citation"
+      ]
+    }
+  ]
+}

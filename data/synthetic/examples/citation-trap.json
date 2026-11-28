@@ -1,0 +1,18 @@
+{
+  "question": "循环课-周末组按内部口口相传的 R-FAKE-999 折成 0.5 个一对一课时，对吗？",
+  "case": {
+    "session_id": "SYN-TRP",
+    "subject_ref": null,
+    "date": "2026-03-15",
+    "segments": [
+      {
+        "start": "10:00",
+        "end": "11:00"
+      }
+    ],
+    "status": "已到课",
+    "is_recurring_group": true,
+    "recurring_class_label": "循环课-周末组",
+    "timezone": "Asia/Shanghai"
+  }
+}

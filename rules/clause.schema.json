@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RuleClause",
+  "description": "带编号、版本、生效条件和优先级的条款。不是散文。",
+  "type": "object",
+  "required": [
+    "id",
+    "version",
+    "title",
+    "statement",
+    "priority",
+    "effective",
+    "tags"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^R-[A-Z]+-[0-9]{3}$",
+      "description": "稳定编号，例如 R-DUR-001"
+    },
+    "version": {
+      "type": "string",
+      "description": "条款自身版本，如 1"
+    },
+    "title": {
+      "type": "string"
+    },
+    "statement": {
+      "type": "string",
+      "description": "公开可引用的条款正文"
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "数字越小越优先。冲突时只执行更高优先级条款。"
+    },
+    "effective": {
+      "type": "object",
+      "required": [
+        "from"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "description": "生效日 YYYY-MM-DD"
+        },
+        "to": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "失效日，含当天；空表示仍有效"
+        }
+      }
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "适用前提的人读描述，供检索与引用，不代替计算工具"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "duration",
+          "priority",
+          "status",
+          "manual",
+          "recurring",
+          "identity",
+          "evidence",
+          "citation",
+          "scope"
+        ]
+      }
+    }
+  }
+}

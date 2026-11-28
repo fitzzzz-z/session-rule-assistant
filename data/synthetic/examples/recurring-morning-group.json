@@ -1,0 +1,17 @@
+{
+  "session_id": "SYN-REC",
+  "subject_ref": null,
+  "date": "2026-03-10",
+  "segments": [
+    {
+      "start": "10:00",
+      "end": "11:00"
+    }
+  ],
+  "status": "已到课",
+  "planned_hours": null,
+  "use_manual_deduction": false,
+  "is_recurring_group": true,
+  "recurring_class_label": "循环课-晨间组",
+  "timezone": "Asia/Shanghai"
+}

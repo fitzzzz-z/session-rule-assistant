@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SessionCase",
+  "description": "公开作品中的课次固定字段。缺字段走证据不足，不靠模型补全。",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "session_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "合成课次编号，可空"
+    },
+    "subject_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "合成主体引用，如 学员-A，不得使用真实姓名"
+    },
+    "date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "timezone": {
+      "type": "string",
+      "default": "Asia/Shanghai"
+    },
+    "segments": {
+      "type": "array",
+      "description": "时间分段。连堂用多段，禁止调用方先合并。",
+      "items": {
+        "type": "object",
+        "required": [
+          "start",
+          "end"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "HH:MM 或 ISO 日期时间"
+          },
+          "end": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "HH:MM 或 ISO 日期时间"
+          }
+        }
+      }
+    },
+    "status": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "待上",
+        "已到课",
+        "迟到",
+        "请假",
+        "缺勤",
+        "已取消",
+        "补课",
+        null
+      ],
+      "description": "已知状态枚举。空表示缺失。"
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "可选备注；与状态矛盾时应停下来，不得忽略"
+    },
+    "planned_hours": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "计划课时。与时长课时是不同口径。"
+    },
+    "use_manual_deduction": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "manual_deduction_hours": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "仅在 use_manual_deduction 为真时使用；0 有效"
+    },
+    "is_recurring_group": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "是否循环课（团体循环课类，不是一对一固定课表）"
+    },
+    "recurring_class_label": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "合成课类名，例如 循环课-晨间组。禁止真实班名。"
+    }
+  }
+}

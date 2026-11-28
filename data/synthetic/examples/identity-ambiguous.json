@@ -1,0 +1,42 @@
+{
+  "question": "学员-A 3 月 14 日那节课扣多少？",
+  "case": {
+    "subject_ref": "学员-A",
+    "date": "2026-03-14",
+    "timezone": "Asia/Shanghai"
+  },
+  "candidates": [
+    {
+      "session_id": "SYN-AM-1",
+      "subject_ref": "学员-A",
+      "date": "2026-03-14",
+      "segments": [
+        {
+          "start": "16:00",
+          "end": "17:00"
+        }
+      ],
+      "status": "已到课",
+      "planned_hours": 1,
+      "use_manual_deduction": false,
+      "is_recurring_group": false,
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "session_id": "SYN-AM-2",
+      "subject_ref": "学员-A",
+      "date": "2026-03-14",
+      "segments": [
+        {
+          "start": "19:00",
+          "end": "20:00"
+        }
+      ],
+      "status": "待上",
+      "planned_hours": 1,
+      "use_manual_deduction": false,
+      "is_recurring_group": false,
+      "timezone": "Asia/Shanghai"
+    }
+  ]
+}

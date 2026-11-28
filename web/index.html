@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课次规则助手 · 规则裁决台</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <strong>课次规则助手 · 规则裁决台</strong>
+    <a href="/">裁决</a>
+    <a href="/eval.html">评测结果</a>
+  </header>
+  <main>
+    <section>
+      <h1>问答</h1>
+      <label for="question">问题</label>
+      <textarea id="question" placeholder="例如：这节课扣多少课时？"></textarea>
+      <button id="submit" type="button">提交裁决</button>
+      <div class="verdict" id="verdict">
+        <p class="note">提交后这里显示结论：扣多少、不扣、不适用，或证据不足。</p>
+      </div>
+    </section>
+    <section>
+      <h2>本案输入</h2>
+      <p class="note">固定字段。缺字段应走证据不足，不由模型补全。</p>
+      <label>主体引用</label>
+      <input id="subject_ref" placeholder="学员-A">
+      <label>日期</label>
+      <input id="date" type="date">
+      <label>分段 1 开始</label>
+      <input id="start1" placeholder="19:00">
+      <label>分段 1 结束</label>
+      <input id="end1" placeholder="20:00">
+      <label>分段 2 开始（连堂可选）</label>
+      <input id="start2" placeholder="">
+      <label>分段 2 结束</label>
+      <input id="end2" placeholder="">
+      <label>状态</label>
+      <select id="status">
+        <option value="">（缺失）</option>
+        <option>待上</option>
+        <option>已到课</option>
+        <option>迟到</option>
+        <option>请假</option>
+        <option>缺勤</option>
+        <option>已取消</option>
+        <option>补课</option>
+      </select>
+      <label>计划课时</label>
+      <input id="planned_hours" type="number" step="0.5">
+      <label>使用手动扣课</label>
+      <select id="use_manual_deduction">
+        <option value="">（未声明）</option>
+        <option value="false">否</option>
+        <option value="true">是</option>
+      </select>
+      <label>手动扣课时数</label>
+      <input id="manual_deduction_hours" type="number" step="0.5" min="0">
+      <label>是否循环课</label>
+      <select id="is_recurring_group">
+        <option value="false">否</option>
+        <option value="true">是</option>
+      </select>
+      <label>循环课类名（合成）</label>
+      <input id="recurring_class_label" placeholder="循环课-晨间组">
+      <label>备注</label>
+      <textarea id="notes" style="min-height:60px"></textarea>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

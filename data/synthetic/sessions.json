@@ -1,0 +1,138 @@
+{
+  "description": "合成课次索引。全部为编造数据。",
+  "sessions": [
+    {
+      "session_id": "SYN-044",
+      "subject_ref": "学员-A",
+      "date": "2026-03-02",
+      "segments": [
+        {
+          "start": "19:00",
+          "end": "19:44"
+        }
+      ],
+      "status": "已到课",
+      "planned_hours": 0.5,
+      "use_manual_deduction": false,
+      "is_recurring_group": false,
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "session_id": "SYN-045",
+      "subject_ref": "学员-A",
+      "date": "2026-03-03",
+      "segments": [
+        {
+          "start": "19:00",
+          "end": "19:45"
+        }
+      ],
+      "status": "已到课",
+      "planned_hours": 1,
+      "use_manual_deduction": false,
+      "is_recurring_group": false,
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "session_id": "SYN-089",
+      "subject_ref": "学员-A",
+      "date": "2026-03-04",
+      "segments": [
+        {
+          "start": "19:00",
+          "end": "20:29"
+        }
+      ],
+      "status": "已到课",
+      "planned_hours": 1,
+      "use_manual_deduction": false,
+      "is_recurring_group": false,
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "session_id": "SYN-090",
+      "subject_ref": "学员-A",
+      "date": "2026-03-05",
+      "segments": [
+        {
+          "start": "19:00",
+          "end": "20:30"
+        }
+      ],
+      "status": "已到课",
+      "planned_hours": 2,
+      "use_manual_deduction": false,
+      "is_recurring_group": false,
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "session_id": "SYN-ADJ",
+      "subject_ref": "学员-A",
+      "date": "2026-03-06",
+      "segments": [
+        {
+          "start": "16:00",
+          "end": "16:45"
+        },
+        {
+          "start": "16:45",
+          "end": "17:30"
+        }
+      ],
+      "status": "已到课",
+      "planned_hours": 2,
+      "use_manual_deduction": false,
+      "is_recurring_group": false,
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "session_id": "SYN-PRI",
+      "subject_ref": "学员-B",
+      "date": "2026-03-07",
+      "segments": [
+        {
+          "start": "19:00",
+          "end": "20:30"
+        }
+      ],
+      "status": "已到课",
+      "planned_hours": 1,
+      "use_manual_deduction": false,
+      "is_recurring_group": false,
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "session_id": "SYN-M0",
+      "subject_ref": "学员-B",
+      "date": "2026-03-08",
+      "segments": [
+        {
+          "start": "19:00",
+          "end": "20:00"
+        }
+      ],
+      "status": "已到课",
+      "planned_hours": 1,
+      "use_manual_deduction": true,
+      "manual_deduction_hours": 0,
+      "is_recurring_group": false,
+      "timezone": "Asia/Shanghai"
+    },
+    {
+      "session_id": "SYN-SMK",
+      "subject_ref": "学员-A",
+      "date": "2026-03-13",
+      "segments": [
+        {
+          "start": "19:00",
+          "end": "20:00"
+        }
+      ],
+      "status": "已到课",
+      "planned_hours": 1,
+      "use_manual_deduction": false,
+      "is_recurring_group": false,
+      "timezone": "Asia/Shanghai"
+    }
+  ]
+}

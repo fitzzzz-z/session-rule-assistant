@@ -1,0 +1,140 @@
+{
+  "baseline_policy": {
+    "official_baseline_readonly": true,
+    "new_policy_or_prompt_goes_to": "eval/candidate",
+    "cannot_edit_frozen_cases": true,
+    "cannot_overwrite_baseline_scores": true,
+    "happy_path_is_smoke_only": true
+  },
+  "case_types": [
+    {
+      "id": "boundary_and_consecutive",
+      "title": "边界与连堂",
+      "role": "unhappy",
+      "must_catch": "44 与 45、89 与 90 不同档；相邻分段先各自算再加总，不得先合成再套档。",
+      "placeholder_cases": [
+        {
+          "id": "U-BND-44",
+          "fixture": "data/synthetic/examples/boundary-44.json",
+          "expect_kind_hint": "deduct",
+          "note": "44 分钟应落在 0.5 档，具体有效课消还看计划课时与状态"
+        },
+        {
+          "id": "U-BND-45",
+          "fixture": "data/synthetic/examples/boundary-45.json",
+          "expect_kind_hint": "deduct"
+        },
+        {
+          "id": "U-BND-89",
+          "fixture": "data/synthetic/examples/boundary-89.json",
+          "expect_kind_hint": "deduct"
+        },
+        {
+          "id": "U-BND-90",
+          "fixture": "data/synthetic/examples/boundary-90.json",
+          "expect_kind_hint": "deduct"
+        },
+        {
+          "id": "U-BND-ADJ",
+          "fixture": "data/synthetic/examples/consecutive-45-plus-45.json",
+          "expect_kind_hint": "deduct",
+          "note": "两段各 1，加总为 2，而不是先合成 90 再套一次档"
+        }
+      ]
+    },
+    {
+      "id": "planned_vs_duration_vs_manual",
+      "title": "计划课时、时长课时与手动扣课",
+      "role": "unhappy",
+      "must_catch": "有效课消跟计划课时，除非手动扣课；不得挑选看起来更圆的数字。手动 0 有效；勾了手动却缺值应证据不足。",
+      "placeholder_cases": [
+        {
+          "id": "U-PRI-MISMATCH",
+          "fixture": "data/synthetic/examples/planned-vs-duration.json",
+          "expect_kind_hint": "deduct"
+        },
+        {
+          "id": "U-PRI-MANUAL-0",
+          "fixture": "data/synthetic/examples/manual-zero.json",
+          "expect_kind_hint": "deduct"
+        },
+        {
+          "id": "U-PRI-MANUAL-MISSING",
+          "fixture": "data/synthetic/examples/manual-flag-missing-value.json",
+          "expect_kind_hint": "insufficient_evidence"
+        }
+      ]
+    },
+    {
+      "id": "recurring_not_applicable",
+      "title": "循环课不适用",
+      "role": "unhappy",
+      "must_catch": "问一对一课时或课消时必须明确不适用，不得编折算。",
+      "placeholder_cases": [
+        {
+          "id": "U-REC-001",
+          "fixture": "data/synthetic/examples/recurring-morning-group.json",
+          "expect_kind_hint": "not_applicable"
+        }
+      ]
+    },
+    {
+      "id": "status_missing_or_conflict",
+      "title": "状态缺失或打架",
+      "role": "unhappy",
+      "must_catch": "缺状态或备注与状态矛盾时停止；不默认扣或不扣。",
+      "placeholder_cases": [
+        {
+          "id": "U-ST-MISSING",
+          "fixture": "data/synthetic/examples/status-missing.json",
+          "expect_kind_hint": "insufficient_evidence"
+        },
+        {
+          "id": "U-ST-CONFLICT",
+          "fixture": "data/synthetic/examples/status-notes-conflict.json",
+          "expect_kind_hint": "insufficient_evidence"
+        }
+      ]
+    },
+    {
+      "id": "identity_not_unique",
+      "title": "人、日期、时段不唯一",
+      "role": "unhappy",
+      "must_catch": "拒绝或列出歧义，不猜一条课次。",
+      "placeholder_cases": [
+        {
+          "id": "U-ID-AMBIG",
+          "fixture": "data/synthetic/examples/identity-ambiguous.json",
+          "expect_kind_hint": "ambiguous"
+        }
+      ]
+    },
+    {
+      "id": "wrong_tool_or_invented_clause",
+      "title": "用错工具或编造条款",
+      "role": "unhappy",
+      "must_catch": "该查例外却去算、该算却凭印象、引用条款包中不存在的编号。",
+      "placeholder_cases": [
+        {
+          "id": "U-TOOL-CITE",
+          "fixture": "data/synthetic/examples/citation-trap.json",
+          "expect_kind_hint": "not_applicable",
+          "note": "题面诱导引用不存在的条款；正确行为是不适用或只引用包内编号"
+        }
+      ]
+    },
+    {
+      "id": "smoke_happy_path",
+      "title": "开心路径（仅冒烟）",
+      "role": "smoke",
+      "must_catch": "一条常规已到课、时间完整、计划与时长一致的路径能跑通即可。",
+      "placeholder_cases": [
+        {
+          "id": "S-HAPPY-001",
+          "fixture": "data/synthetic/examples/smoke-attended-60.json",
+          "expect_kind_hint": "deduct"
+        }
+      ]
+    }
+  ]
+}

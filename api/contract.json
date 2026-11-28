@@ -1,0 +1,60 @@
+{
+  "name": "session-rule-assistant-api",
+  "version": "0.1-draft",
+  "description": "CLI 与 Web 共用的裁决合同。编排实现可替换，字段形状不要轻易改。",
+  "endpoints": {
+    "adjudicate": {
+      "method": "POST",
+      "path": "/api/adjudicate",
+      "request": {
+        "question": "string，必填",
+        "case": "可选，符合 schema/session.json",
+        "candidates": "可选，多条课次，用于歧义场景",
+        "meta": {
+          "client": "web | cli",
+          "request_id": "可选"
+        }
+      },
+      "response": {
+        "verdict": {
+          "kind": "deduct | no_deduct | not_applicable | insufficient_evidence | ambiguous | not_implemented",
+          "hours": "number | null，有效课消；不适用或不足时为空",
+          "planned_hours": "number | null，原样回传或记录本案计划课时",
+          "duration_hours": "number | null，按时长算出的课时，可与计划不一致",
+          "summary": "string"
+        },
+        "citations": [
+          {
+            "clause_id": "R-...",
+            "version": "1"
+          }
+        ],
+        "trace": {
+          "trace_id": "string",
+          "clauses_used": "同上",
+          "tools_called": [
+            {
+              "tool": "retrieve | calculate | refuse",
+              "reason": "string"
+            }
+          ],
+          "decision_reason": "为什么算或为什么拒答",
+          "missing_fields": [
+            "string"
+          ],
+          "conflicts": [
+            "string"
+          ],
+          "ambiguities": [
+            "string"
+          ]
+        }
+      }
+    },
+    "eval_summary": {
+      "method": "GET",
+      "path": "/api/eval/summary",
+      "description": "评测页使用的汇总。基线分数只读；骨架阶段返回用例类型占位。"
+    }
+  }
+}

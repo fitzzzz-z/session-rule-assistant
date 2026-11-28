@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>课次规则助手 · 评测结果</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header>
+    <strong>课次规则助手 · 评测结果</strong>
+    <a href="/">裁决</a>
+    <a href="/eval.html">评测结果</a>
+  </header>
+  <main style="grid-template-columns: 1fr;">
+    <section>
+      <h1>按不开心路径分组</h1>
+      <p class="note" id="policy">正式基线只读。新口径与新提示只进候选，不能改冻结题或覆盖基线分数。</p>
+      <div id="groups"></div>
+    </section>
+  </main>
+  <script>
+    fetch("/api/eval/summary").then((r) => r.json()).then((data) => {
+      const policy = data.baseline_policy || {};
+      document.getElementById("policy").textContent =
+        `引擎状态：${data.engine_status}。基线只读：${policy.official_baseline_readonly}。开心路径只做冒烟：${policy.happy_path_is_smoke_only}。`;
+      const root = document.getElementById("groups");
+      (data.groups || []).forEach((g) => {
+        const wrap = document.createElement("section");
+        wrap.innerHTML = `<h2>${g.title} <small>(${g.type} / ${g.role})</small></h2>`;
+        const table = document.createElement("table");
+        table.innerHTML = "<thead><tr><th>用例</th><th>期望（占位）</th><th>实际</th><th>结果</th></tr></thead>";
+        const tbody = document.createElement("tbody");
+        (g.placeholder_cases || []).forEach((c) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${c.id}</td><td>${c.expect_kind_hint || "—"}</td><td>—</td><td>未跑</td>`;
+          tbody.appendChild(tr);
+        });
+        if (!(g.placeholder_cases || []).length) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = "<td colspan=4>尚无占位用例</td>";
+          tbody.appendChild(tr);
+        }
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        root.appendChild(wrap);
+      });
+    });
+  </script>
+</body>
+</html>

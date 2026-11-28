@@ -1,0 +1,16 @@
+{
+  "session_id": "SYN-045",
+  "subject_ref": "学员-A",
+  "date": "2026-03-03",
+  "segments": [
+    {
+      "start": "19:00",
+      "end": "19:45"
+    }
+  ],
+  "status": "已到课",
+  "planned_hours": 1,
+  "use_manual_deduction": false,
+  "is_recurring_group": false,
+  "timezone": "Asia/Shanghai"
+}

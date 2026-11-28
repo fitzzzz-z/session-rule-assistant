@@ -1,0 +1,17 @@
+{
+  "session_id": "SYN-STC",
+  "subject_ref": "学员-A",
+  "date": "2026-03-12",
+  "segments": [
+    {
+      "start": "19:00",
+      "end": "20:00"
+    }
+  ],
+  "status": "已到课",
+  "notes": "家长来信：本节已请假，请不要扣课。",
+  "planned_hours": 1,
+  "use_manual_deduction": false,
+  "is_recurring_group": false,
+  "timezone": "Asia/Shanghai"
+}

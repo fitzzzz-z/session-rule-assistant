@@ -1,0 +1,73 @@
+"""Minimal stdlib HTTP server. The web stack is replaceable."""
+
+from __future__ import annotations
+
+import json
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlparse
+
+from api.handler import adjudicate
+from evaluation.summary import load_eval_summary
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
+HOST = "127.0.0.1"
+PORT = 8765
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(WEB), **kwargs)
+
+    def log_message(self, fmt: str, *args) -> None:
+        sys_stderr_write = super().log_message
+        sys_stderr_write(fmt, *args)
+
+    def do_POST(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path != "/api/adjudicate":
+            self.send_error(404)
+            return
+        length = int(self.headers.get("Content-Length") or 0)
+        raw = self.rfile.read(length) if length else b"{}"
+        try:
+            payload = json.loads(raw.decode("utf-8"))
+        except json.JSONDecodeError:
+            self._json(400, {"error": "invalid json"})
+            return
+        if isinstance(payload, dict):
+            payload.setdefault("meta", {})
+            if isinstance(payload["meta"], dict):
+                payload["meta"].setdefault("client", "web")
+        self._json(200, adjudicate(payload if isinstance(payload, dict) else {}))
+
+    def do_GET(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path == "/api/eval/summary":
+            self._json(200, load_eval_summary())
+            return
+        if parsed.path == "/api/contract":
+            contract = json.loads((ROOT / "api" / "contract.json").read_text(encoding="utf-8"))
+            self._json(200, contract)
+            return
+        super().do_GET()
+
+    def _json(self, status: int, body: object) -> None:
+        data = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
+def main() -> None:
+    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    print(f"裁决台: http://{HOST}:{PORT}/")
+    print(f"评测页: http://{HOST}:{PORT}/eval.html")
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    main()

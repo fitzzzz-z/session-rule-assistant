@@ -1,0 +1,16 @@
+{
+  "session_id": "SYN-PRI",
+  "subject_ref": "学员-B",
+  "date": "2026-03-07",
+  "segments": [
+    {
+      "start": "19:00",
+      "end": "20:30"
+    }
+  ],
+  "status": "已到课",
+  "planned_hours": 1,
+  "use_manual_deduction": false,
+  "is_recurring_group": false,
+  "timezone": "Asia/Shanghai"
+}
