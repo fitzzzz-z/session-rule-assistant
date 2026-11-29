@@ -87,8 +87,13 @@ def call_chat_completion(
     config: dict[str, Any],
     *,
     opener: Callable[..., Any] | None = None,
+    usage_out: dict[str, Any] | None = None,
 ) -> str:
-    """POST to an OpenAI-compatible /chat/completions endpoint. No secrets in errors."""
+    """POST to an OpenAI-compatible /chat/completions endpoint. No secrets in errors.
+
+    If usage_out is provided, it is filled with token counts from the API
+    `usage` object when present. Never copies the API key into usage_out.
+    """
     api_key = config.get("api_key") or ""
     if not api_key:
         raise LlmRoutingError("未配置 API 密钥")
@@ -136,4 +141,19 @@ def call_chat_completion(
         raise LlmRoutingError("LLM 接口返回缺少 message.content") from exc
     if not isinstance(content, str):
         raise LlmRoutingError("LLM 接口返回的 content 不是文本")
+    if usage_out is not None:
+        usage_out.clear()
+        usage = payload.get("usage") if isinstance(payload, dict) else None
+        if isinstance(usage, dict):
+            prompt = usage.get("prompt_tokens")
+            completion = usage.get("completion_tokens")
+            total = usage.get("total_tokens")
+            if isinstance(prompt, int):
+                usage_out["prompt_tokens"] = prompt
+            if isinstance(completion, int):
+                usage_out["completion_tokens"] = completion
+            if isinstance(total, int):
+                usage_out["total_tokens"] = total
+            if usage_out:
+                usage_out["source"] = "api"
     return content

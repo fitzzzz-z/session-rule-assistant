@@ -268,8 +268,18 @@ class BaselineAndCandidateTest(unittest.TestCase):
         failed = [f"{item['id']}: {item['errors']}" for item in report["results"] if not item["passed"]]
         self.assertEqual(failed, [])
         self.assertEqual(report["passed"], report["case_count"])
+        self.assertGreaterEqual(report["case_count"], 25)
+        self.assertLessEqual(report["case_count"], 30)
         hit = next(item for item in report["results"] if item["id"] == "C-INT-DEDUCT-OR-NOT")
         self.assertTrue((hit.get("routing") or {}).get("affected_decision"))
+        metrics = report["metrics"]
+        self.assertEqual(metrics["accuracy"], 1.0)
+        self.assertEqual(metrics["refusal_recall"], 1.0)
+        self.assertEqual(metrics["citation_completeness"], 1.0)
+        self.assertEqual(metrics["fallback_rate"], 0.0)
+        self.assertEqual(metrics["cost_usd"]["total_estimated"], 0.0)
+        self.assertIsNotNone(metrics["latency_ms"]["p95"])
+        self.assertFalse(metrics["live_model_score"])
 
     def test_write_intent_scores_rejects_baseline_directory(self) -> None:
         report = score_intent_cases(mode="mock-llm")

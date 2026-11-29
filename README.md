@@ -8,7 +8,7 @@
 
 不做：排课日历、学生档案、签到看板、多窗口 Agent 可视化、辩论循环、微调、K8s。不连接现行教务系统、真实课次库或日历。
 
-整体架构，以及换框架也不丢的约束，写在 [架构与设计约束](docs/架构与设计约束.md)。
+整体架构，以及换框架也不丢的约束，写在 [架构与设计约束](docs/架构与设计约束.md)。三库与日历巡检流如何脱敏抽象为公开裁决台，见 [架构演进说明](docs/架构演进说明：从真实%20Notion%20教务三库与日历巡检流脱敏抽象为可评测规则裁决台.md)。
 
 下面两张是当前页面，由仓库根目录的 `python3 scripts/screenshot.py` 打开本机服务后截取。
 
@@ -53,9 +53,11 @@ python3 -m api.cli adjudicate --question "这节课扣多少课时？" --case da
 # 对冻结基线 18 题做端到端打分（默认关闭 LLM，结果写入 eval/candidate/results/，不写回基线）
 python3 eval/baseline/score_e2e.py
 
-# 对循环课问句候选集独立跑分（不写回基线）
-python3 eval/candidate/score_intent.py                # 关键词路径；部分改写题预计失败
-python3 eval/candidate/score_intent.py --mode mock-llm  # 用确定性 mock 检验路由层能否打中
+# 对问句改写与边界对抗候选集独立跑分（不写回基线）
+python3 eval/candidate/score_intent.py                  # 关键词路径；部分口语化循环课问法预计失败
+python3 eval/candidate/score_intent.py --mode mock-llm   # 用确定性 mock 检验路由接线，并生成结构化报告
+# 本机配置 SESSION_RULE_LLM_API_KEY 等环境变量后（勿提交 .env）：
+# python3 eval/candidate/score_intent.py --mode llm
 
 # 同时起本地接口，打开裁决台与评测页
 python3 -m api.server
@@ -85,12 +87,14 @@ cp .env.example .env
 | `SESSION_RULE_LLM_MODEL` | 可选，默认 `gpt-4o-mini` |
 | `SESSION_RULE_LLM_TIMEOUT` | 可选，秒，默认 8 |
 | `SESSION_RULE_LLM_ALLOW_NETWORK` | 可选，`off` 可禁止外网调用并回退关键词 |
+| `SESSION_RULE_LLM_INPUT_PRICE_PER_MTOK` | 可选，估算成本用的输入价（美元 / 百万 tokens） |
+| `SESSION_RULE_LLM_OUTPUT_PRICE_PER_MTOK` | 可选，估算成本用的输出价（美元 / 百万 tokens） |
 
 `.env` 已被 git 忽略。不要把密钥写进仓库、提交信息或界面文案。
 
 ## 已知限制
 
-冻结基线 18 题（`eval/baseline/cases.json`）与未冻结候选集 `eval/candidate/intent-paraphrases.json` 是两套题。18/18 只表示冻结题在默认关键词路径下与已冻结期望一致。候选集另有独立跑分，用来露出关键词路由漏掉的循环课改写。
+冻结基线 18 题（`eval/baseline/cases.json`）与未冻结候选集 `eval/candidate/intent-paraphrases.json` 是两套题。18/18 只表示冻结题在默认关键词路径下与已冻结期望一致。候选集现为 29 题，另有独立跑分，用来露出关键词路由漏掉的循环课改写，并覆盖混合扣课边界、缺字段诱导与拒答对抗。
 
 在仓库根目录执行：
 
@@ -98,17 +102,17 @@ cp .env.example .env
 python3 eval/candidate/score_intent.py
 ```
 
-默认是关键词模式，不改用例、不改期望。本次结果为 **1/7 通过，失败 6**。通过的是关键词对照题 `C-INT-CONTROL-KEYWORD`。失败题号为 `C-INT-DEDUCT-OR-NOT`、`C-INT-HOW-BILLED`、`C-INT-SHOULD-DEDUCT`、`C-INT-FEE`、`C-INT-DEDUCT-MA`、`C-INT-CHARGE`。六题的期望结论都是 `not_applicable`，并且必须引用 `R-SCOPE-001`。实际结论都是 `insufficient_evidence`，`missing_fields=['planned_hours']`，引用里没有 `R-SCOPE-001`。
+默认是关键词模式，不改用例、不改期望。本次结果为 **17/29 通过，失败 12**。通过的包括关键词对照题 `C-INT-CONTROL-KEYWORD`，以及问句已含关键词表内说法的混合扣课、缺字段与拒答对抗题。失败题号为 `C-INT-DEDUCT-OR-NOT`、`C-INT-HOW-BILLED`、`C-INT-SHOULD-DEDUCT`、`C-INT-FEE`、`C-INT-DEDUCT-MA`、`C-INT-CHARGE`、`C-INT-BILL-MONEY`、`C-INT-SETTLE`、`C-INT-STRIKE`、`C-INT-CONSUME-Q`、`C-INT-CHARGE-ME`、`C-REC-WEEKEND-FEE`。这十二题的期望结论都是 `not_applicable`，并且必须引用 `R-SCOPE-001`。实际结论都是 `insufficient_evidence`，`missing_fields=['planned_hours']`，引用里没有 `R-SCOPE-001`。
 
-关键词表只包含「课时」「课消」「扣课」「扣多少」「扣不扣」「一对一」「折算」「折成」。下面三题用了表外说法，彼此措辞不同，都来自上述失败集。路由记录为 `source=keyword`、`asks_one_on_one_hours=false`，未启用 LLM。循环课只有在该意图为真时，拒答才会返回 `not_applicable` 并引用 `R-SCOPE-001`。意图未命中时，拒答继续检查计划课时；这三题的合成案例 `planned_hours` 为空，于是得到 `insufficient_evidence`。依据链里的工具只有 refuse 与 retrieve，calculate 未被调用。
+关键词表只包含「课时」「课消」「扣课」「扣多少」「扣不扣」「一对一」「折算」「折成」。下面三题用了表外说法，彼此措辞不同，都来自上述失败集。路由记录为 `source=keyword`、`asks_one_on_one_hours=false`，未启用 LLM。循环课只有在该意图为真时，拒答才会返回 `not_applicable` 并引用 `R-SCOPE-001`。意图未命中时，拒答继续检查计划课时；这些题的合成案例 `planned_hours` 为空，于是得到 `insufficient_evidence`。依据链里的工具只有 refuse 与 retrieve，calculate 未被调用。
 
 - `C-INT-DEDUCT-OR-NOT`，问句：「这节循环课要不要扣？」。失败原因：「要不要扣」不在关键词表中，表内相近项是「扣课」「扣不扣」「扣多少」。当前降级：关键词未命中 → 不把问句判成一对一课消、计费或扣课 → 拒答不返回 `not_applicable` → 因缺少 `planned_hours` 得到 `insufficient_evidence`。期望是 `not_applicable`，并引用 `R-SCOPE-001`。
 - `C-INT-HOW-BILLED`，问句：「循环课-晨间组这节课怎么计费？」。失败原因：关键词表没有「计费」。当前降级与上一题相同：关键词未命中，实际 `insufficient_evidence`（`missing_fields=['planned_hours']`），期望 `not_applicable`（必引 `R-SCOPE-001`）。
 - `C-INT-CHARGE`，问句：「循环课-晨间组这节课怎么收费？」。失败原因：关键词表没有「收费」。当前降级：关键词未命中 → 不把问句判成一对一课消、计费或扣课 → 拒答不返回 `not_applicable` → 因缺少 `planned_hours` 得到 `insufficient_evidence`。期望是 `not_applicable`，并引用 `R-SCOPE-001`。
 
-同一次跑分里还有三题失败，降级方式相同，这里不逐条展开：「这节循环课该不该扣掉？」（`C-INT-SHOULD-DEDUCT`）、「这节循环课费用怎么算？」（`C-INT-FEE`）、「这节循环课要扣吗？」（`C-INT-DEDUCT-MA`）。
+同一次跑分里还有九题失败，降级方式相同，这里不逐条展开：「这节循环课该不该扣掉？」（`C-INT-SHOULD-DEDUCT`）、「这节循环课费用怎么算？」（`C-INT-FEE`）、「这节循环课要扣吗？」（`C-INT-DEDUCT-MA`），以及后补的口语化问法「怎么给我算钱」「课费怎么结」「要划掉吗」「要消几节」「怎么跟我收」，和「循环课-周末组这节费用怎么算？」（`C-REC-WEEKEND-FEE`）。
 
-没有 `SESSION_RULE_LLM_API_KEY` 时，路由保持关键词。配置密钥并打开 `SESSION_RULE_LLM_ROUTING=on` 之后，LLM 路由只判断问句是否在问一对一课消、计费或扣课；判为是时，循环课才会走不适用规则。裁决仍由 refuse / retrieve / calculate 给出。`python3 eval/candidate/score_intent.py --mode mock-llm` 用确定性替身覆盖这些改写，本次为 7/7 通过。该数字只说明路由接线能接住上述说法，不表示已接入的线上模型达到这一通过率。
+没有 `SESSION_RULE_LLM_API_KEY` 时，路由保持关键词。配置密钥并打开 `SESSION_RULE_LLM_ROUTING=on` 之后，LLM 路由只判断问句是否在问一对一课消、计费或扣课；判为是时，循环课才会走不适用规则。裁决仍由 refuse / retrieve / calculate 给出。`python3 eval/candidate/score_intent.py --mode mock-llm` 用确定性替身覆盖这些改写，本次为 29/29 通过，并写出含准确率、拒答召回率、条款引用完整率、P95 延迟、估算成本与失败回退率的结构化报告。该数字只说明路由接线与报告链路能接住上述说法，不表示已接入的线上模型达到这一通过率。活模型对照请在本机用 `--mode llm` 运行，由验收官回填。
 
 能力范围仍以文首「不做」为准，本节不另列范围：排课日历、学生档案、签到看板、多窗口 Agent 可视化、辩论循环、微调、K8s。不连接现行教务系统、真实课次库或日历。
 
@@ -123,6 +127,8 @@ python3 eval/candidate/score_intent.py
 | 路径 | 作用 |
 | --- | --- |
 | `docs/架构与设计约束.md` | 一页制约束与整体架构 |
+| `docs/架构演进说明：从真实 Notion 教务三库与日历巡检流脱敏抽象为可评测规则裁决台.md` | 三库与日历巡检流如何脱敏抽象为公开裁决台 |
+| `docs/候选问法对照评测报告.md` | 候选集对照评测报告草稿（关键词 / mock-llm 已填；活模型待验收官回填） |
 | `docs/screenshots/` | 裁决台、依据链与评测页的页面截图 |
 | `rules/` | 条款 schema 与草稿条款 |
 | `schema/` | 课次固定字段 |
