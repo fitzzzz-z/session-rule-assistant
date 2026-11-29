@@ -8,6 +8,8 @@
 
 不做：排课日历、学生档案、签到看板、多窗口 Agent 可视化、辩论循环、微调、K8s。不连接现行教务系统、真实课次库或日历。
 
+整体架构，以及换框架也不丢的约束，写在 [架构与设计约束](docs/架构与设计约束.md)。
+
 下面两张是当前页面，由仓库根目录的 `python3 scripts/screenshot.py` 打开本机服务后截取。
 
 ![裁决台](docs/screenshots/01-adjudication.png)
@@ -31,9 +33,9 @@
 
 需要 Python 3.11+（标准库即可，默认不安装第三方包，也不要求 API 密钥）。
 
-```bash
 在仓库根目录执行：
 
+```bash
 # 硬规则与编排器测试（含路由层的 mock；默认单测不发外网请求）
 python3 -m unittest discover -s tests -v
 
