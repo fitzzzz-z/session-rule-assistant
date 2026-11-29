@@ -14,6 +14,7 @@ from api.server import Handler
 from evaluation.fixtures import list_fixtures, load_fixture
 from evaluation.score import RESULTS_PATH, write_scores
 from evaluation.summary import load_eval_summary, rescore_and_save
+from tests.support import isolate_llm_env
 
 ROOT = Path(__file__).resolve().parents[1]
 BASELINE_DIR = ROOT / "eval" / "baseline"
@@ -23,6 +24,10 @@ WEB = ROOT / "web"
 
 def _snapshot(directory: Path) -> dict[str, bytes]:
     return {path.name: path.read_bytes() for path in directory.iterdir() if path.is_file()}
+
+
+def setUpModule() -> None:
+    isolate_llm_env()
 
 
 class EvalSummaryTest(unittest.TestCase):
@@ -93,6 +98,9 @@ class FixtureCatalogTest(unittest.TestCase):
         self.assertIn("U-REC-001", ids)
         extras = [item["file"] for item in catalog["extra_examples"]]
         self.assertIn("consecutive-45-plus-45.json", extras)
+        intent_ids = [item["id"] for item in catalog["intent_candidates"]]
+        self.assertIn("C-INT-DEDUCT-OR-NOT", intent_ids)
+        self.assertIn("C-INT-HOW-BILLED", intent_ids)
 
     def test_load_deduct_and_refuse_cases(self) -> None:
         deduct = load_fixture(case_id="U-BND-44")
@@ -109,6 +117,11 @@ class FixtureCatalogTest(unittest.TestCase):
         recurring = load_fixture(case_id="U-REC-001")
         self.assertTrue(recurring["case"]["is_recurring_group"])
         self.assertEqual(recurring["case"]["recurring_class_label"], "循环课-晨间组")
+
+        paraphrase = load_fixture(case_id="C-INT-DEDUCT-OR-NOT")
+        self.assertEqual(paraphrase["question"], "这节循环课要不要扣？")
+        self.assertEqual(paraphrase["source"], "intent_candidate")
+        self.assertTrue(paraphrase["case"]["is_recurring_group"])
 
         ambiguous = load_fixture(case_id="U-ID-AMBIG")
         self.assertEqual(len(ambiguous["candidates"] or []), 2)
@@ -137,18 +150,27 @@ class WebPagesTest(unittest.TestCase):
         self.assertNotIn("尚未占位", html)
         self.assertIn("/api/eval/summary", script)
         self.assertIn("/api/eval/score", script)
+        self.assertIn("/api/eval/score-intent", script)
+        self.assertIn("/api/status", script)
         self.assertIn("adjudicate_href", script)
         self.assertIn("失败原因", script)
+        html_eval = (WEB / "eval.html").read_text(encoding="utf-8")
+        self.assertIn("循环课问句候选集", html_eval)
+        self.assertIn("routing-status", html_eval)
 
     def test_main_page_expands_trace_and_anomaly(self) -> None:
         html = (WEB / "index.html").read_text(encoding="utf-8")
         script = (WEB / "app.js").read_text(encoding="utf-8")
         self.assertIn("规则裁决台", html)
         self.assertIn("不是排课或签到台账", html)
+        self.assertIn("routing-status", html)
+        self.assertIn("本次启用 LLM 路由", html)
         self.assertIn("anomaly", script)
         self.assertIn("tools_called", script)
         self.assertIn("clauses_used", script)
+        self.assertIn("trace.routing", script)
         self.assertIn("/api/adjudicate", script)
+        self.assertIn("/api/status", script)
         self.assertIn('params.get("case")', script)
 
 
@@ -208,6 +230,25 @@ class HttpApiTest(unittest.TestCase):
         self.assertEqual(contract["endpoints"]["adjudicate"]["path"], "/api/adjudicate")
         self.assertEqual(contract["endpoints"]["eval_summary"]["path"], "/api/eval/summary")
         self.assertEqual(contract["endpoints"]["eval_score"]["path"], "/api/eval/score")
+        self.assertEqual(contract["endpoints"]["status"]["path"], "/api/status")
+        self.assertEqual(contract["endpoints"]["eval_intent"]["path"], "/api/eval/intent")
+        self.assertEqual(contract["endpoints"]["eval_score_intent"]["path"], "/api/eval/score-intent")
+        self.assertIn("routing", contract["endpoints"]["adjudicate"]["response"]["trace"])
+        self.assertIn("llm_routing", contract["endpoints"]["adjudicate"]["request"]["meta"])
+
+        status, status_body = self._request("GET", "/api/status")
+        self.assertEqual(status, 200)
+        self.assertIn("llm_routing", status_body)
+        self.assertIn("has_api_key", status_body["llm_routing"])
+        self.assertNotIn("api_key", status_body["llm_routing"])
+        self.assertFalse(status_body["llm_routing"]["has_api_key"])
+
+        status, intent = self._request("GET", "/api/eval/intent")
+        self.assertEqual(status, 200)
+        self.assertGreaterEqual(intent["case_count"], 6)
+        ids = [row["id"] for row in intent["results"]]
+        self.assertIn("C-INT-DEDUCT-OR-NOT", ids)
+        self.assertIn("C-INT-HOW-BILLED", ids)
 
     def test_adjudicate_still_returns_trace(self) -> None:
         fixture = load_fixture(case_id="U-BND-44")
@@ -256,6 +297,18 @@ class HttpApiTest(unittest.TestCase):
         saved = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
         self.assertEqual(saved["passed"], 18)
         self.assertEqual(saved["case_count"], 18)
+
+    def test_post_score_intent_mock_does_not_write_baseline(self) -> None:
+        before = _snapshot(BASELINE_DIR)
+        payload = json.dumps({"mode": "mock-llm"}, ensure_ascii=False).encode("utf-8")
+        status, body = self._request("POST", "/api/eval/score-intent", payload)
+        self.assertEqual(status, 200)
+        self.assertEqual(body["engine_status"], "scored")
+        self.assertEqual(body["mode"], "mock-llm")
+        self.assertEqual(body["passed"], body["case_count"])
+        self.assertEqual(body["failed"], 0)
+        self.assertEqual(_snapshot(BASELINE_DIR), before)
+        self.assertFalse((BASELINE_DIR / "intent-scores.json").exists())
 
 
 # write_scores is imported so a typo in evaluation.score is caught at import time.

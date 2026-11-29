@@ -9,7 +9,9 @@ from urllib.parse import parse_qs, urlparse
 
 from api.handler import adjudicate
 from evaluation.fixtures import list_fixtures, load_fixture
+from evaluation.intent_score import load_intent_summary, rescore_intent_and_save
 from evaluation.summary import load_eval_summary, rescore_and_save
+from orchestrator.routing import load_dotenv, routing_status
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
@@ -42,11 +44,28 @@ class Handler(SimpleHTTPRequestHandler):
             self._json(200, adjudicate(payload if isinstance(payload, dict) else {}))
             return
         if parsed.path == "/api/eval/score":
-            # Drain any body so keep-alive clients stay in sync; scoring ignores it.
+            # Drain any body so keep-alive clients stay in sync; baseline scoring stays keyword-off.
             length = int(self.headers.get("Content-Length") or 0)
             if length:
                 self.rfile.read(length)
             self._json(200, rescore_and_save())
+            return
+        if parsed.path == "/api/eval/score-intent":
+            length = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(length) if length else b"{}"
+            mode = "keyword"
+            if raw:
+                try:
+                    body = json.loads(raw.decode("utf-8"))
+                except json.JSONDecodeError:
+                    self._json(400, {"error": "invalid json"})
+                    return
+                if isinstance(body, dict) and body.get("mode"):
+                    mode = str(body.get("mode"))
+            try:
+                self._json(200, rescore_intent_and_save(mode=mode))
+            except ValueError as exc:
+                self._json(400, {"error": str(exc)})
             return
         self.send_error(404)
 
@@ -54,6 +73,12 @@ class Handler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         if parsed.path == "/api/eval/summary":
             self._json(200, load_eval_summary())
+            return
+        if parsed.path == "/api/eval/intent":
+            self._json(200, load_intent_summary())
+            return
+        if parsed.path == "/api/status":
+            self._json(200, {"llm_routing": routing_status()})
             return
         if parsed.path == "/api/contract":
             contract = json.loads((ROOT / "api" / "contract.json").read_text(encoding="utf-8"))
@@ -88,9 +113,15 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main() -> None:
+    load_dotenv()
+    status = routing_status()
     server = ThreadingHTTPServer((HOST, PORT), Handler)
     print(f"裁决台: http://{HOST}:{PORT}/")
     print(f"评测页: http://{HOST}:{PORT}/eval.html")
+    if status["requested"] and status["has_api_key"]:
+        print(f"LLM 路由：已启用（模型 {status['model']}）")
+    else:
+        print("LLM 路由：未启用，使用关键词硬定性")
     server.serve_forever()
 
 

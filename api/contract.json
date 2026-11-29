@@ -11,8 +11,9 @@
         "case": "可选，符合 schema/session.json",
         "candidates": "可选，多条课次，用于歧义场景",
         "meta": {
-          "client": "web | cli",
-          "request_id": "可选"
+          "client": "web | cli | eval",
+          "request_id": "可选",
+          "llm_routing": "可选，true/false 或 on/off；覆盖环境变量 SESSION_RULE_LLM_ROUTING。缺省跟随服务端配置。不得让模型直接给出 hours 或 verdict。"
         }
       },
       "response": {
@@ -48,7 +49,18 @@
           "ambiguities": [
             "string"
           ],
-          "anomaly": "string | null，可选；如手动扣课缺值时的异常标记"
+          "anomaly": "string | null，可选；如手动扣课缺值时的异常标记",
+          "routing": {
+            "enabled": "boolean，本次是否尝试了 LLM 路由",
+            "source": "keyword | llm | fallback",
+            "asks_one_on_one_hours": "boolean，交回编排器的意图（关键词与 LLM 取并集；关键词命中不可被 LLM 否定）",
+            "keyword_asks_one_on_one_hours": "boolean，仅关键词硬定性的结果",
+            "llm_asks_one_on_one_hours": "boolean | null",
+            "affected_decision": "boolean，LLM 是否在关键词未命中时补上了意图",
+            "fallback_reason": "string | null，路由失败时的回退原因，不含密钥",
+            "model": "string | null",
+            "summary": "string，给界面看的路由说明"
+          }
         }
       }
     },
@@ -67,7 +79,8 @@
           "string"
         ],
         "groups": "按不开心路径分组，每组 results 含 id、问句、期望、实际、passed、errors、adjudicate_href",
-        "baseline_policy": "与 case-types/catalog.json 中政策字段相同"
+        "baseline_policy": "与 case-types/catalog.json 中政策字段相同",
+        "llm_routing": "可选，形状同 GET /api/status 的 llm_routing；不影响原有字段。"
       }
     },
     "eval_score": {
@@ -83,7 +96,8 @@
       "description": "列出仓库内合成案例与冻结 18 题，供主界面下拉载入。只读 data/synthetic/examples 与冻结题题面，不连真实教务数据。",
       "response": {
         "baseline_cases": "冻结 18 题：id、title、question、file、case、candidates",
-        "extra_examples": "未收入冻结基线的合成案例"
+        "extra_examples": "未收入冻结基线的合成案例",
+        "intent_candidates": "可选，循环课问句候选集，未冻结。"
       }
     },
     "fixture": {
@@ -94,6 +108,51 @@
         "id": "可选，如 U-BND-44",
         "file": "可选，如 boundary-44.json"
       }
+    },
+    "status": {
+      "method": "GET",
+      "path": "/api/status",
+      "description": "返回当前是否配置/启用可选的 LLM 路由。不含 API 密钥。未启用时默认关键词硬定性。",
+      "response": {
+        "llm_routing": {
+          "requested": "boolean，开关是否打开（环境变量或默认）",
+          "has_api_key": "boolean",
+          "enabled": "boolean，开关已开且已配置密钥",
+          "usable": "boolean，当前进程是否会真正发起外网调用",
+          "model": "string | null",
+          "base_url_configured": "boolean，是否设置了 SESSION_RULE_LLM_BASE_URL",
+          "allow_network": "boolean",
+          "default_path": "keyword",
+          "note": "string"
+        }
+      }
+    },
+    "eval_intent": {
+      "method": "GET",
+      "path": "/api/eval/intent",
+      "description": "读取循环课问句候选集与 eval/candidate/results/intent-scores.json（若存在）。不写回 baseline/。",
+      "response": {
+        "engine_status": "scored | not_scored",
+        "results_path": "eval/candidate/results/intent-scores.json",
+        "mode": "keyword | mock-llm | llm | null",
+        "case_count": "number",
+        "passed": "number | null",
+        "failed": "number | null",
+        "failed_ids": [
+          "string"
+        ],
+        "results": "候选题：id、问句、期望、实际、keyword_expected_hit、passed、errors、adjudicate_href",
+        "routing_status": "同 GET /api/status 的 llm_routing"
+      }
+    },
+    "eval_score_intent": {
+      "method": "POST",
+      "path": "/api/eval/score-intent",
+      "description": "对 eval/candidate/intent-paraphrases.json 独立跑分，写入 eval/candidate/results/intent-scores.json，不得写回 baseline/。",
+      "request": {
+        "mode": "可选，keyword | mock-llm | llm，默认 keyword"
+      },
+      "response": "同 GET /api/eval/intent，且 engine_status 为 scored"
     }
   }
 }

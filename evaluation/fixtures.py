@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from evaluation.intent_score import load_intent_document
 from evaluation.summary import load_baseline_document
 from tests.support import EXAMPLES, load_case
 
@@ -49,8 +50,13 @@ def load_fixture(*, case_id: str | None = None, file: str | None = None) -> dict
     if case_id:
         baseline = load_baseline_document()
         match = next((item for item in baseline.get("cases") or [] if item.get("id") == case_id), None)
+        source = "baseline"
         if match is None:
-            raise FileNotFoundError(f"找不到冻结题 {case_id}")
+            intent = load_intent_document()
+            match = next((item for item in intent.get("cases") or [] if item.get("id") == case_id), None)
+            source = "intent_candidate"
+        if match is None:
+            raise FileNotFoundError(f"找不到案例 {case_id}")
         fixture_name = Path(match["fixture"]).name
         payload = _payload_for_file(fixture_name)
         question = match.get("question") or payload.get("question")
@@ -58,13 +64,14 @@ def load_fixture(*, case_id: str | None = None, file: str | None = None) -> dict
             "id": case_id,
             "title": match.get("title"),
             "case_type": match.get("case_type"),
-            "role": match.get("role"),
+            "role": match.get("role") or source,
             "fixture": match.get("fixture"),
             "file": fixture_name,
             "question": question,
             "case": payload.get("case"),
             "candidates": payload.get("candidates"),
             "case_highlights": match.get("case_highlights") or {},
+            "source": source,
         }
 
     payload = _payload_for_file(file or "")
@@ -80,6 +87,7 @@ def load_fixture(*, case_id: str | None = None, file: str | None = None) -> dict
         "case": payload.get("case"),
         "candidates": payload.get("candidates"),
         "case_highlights": {},
+        "source": "example",
     }
 
 
@@ -102,6 +110,7 @@ def list_fixtures() -> dict[str, Any]:
                 "question": item.get("question") or payload.get("question"),
                 "case": payload.get("case"),
                 "candidates": payload.get("candidates"),
+                "source": "baseline",
             }
         )
 
@@ -121,12 +130,35 @@ def list_fixtures() -> dict[str, Any]:
                 "question": payload.get("question"),
                 "case": payload.get("case"),
                 "candidates": payload.get("candidates"),
+                "source": "example",
+            }
+        )
+
+    intent_candidates = []
+    for item in load_intent_document().get("cases") or []:
+        fixture_name = Path(item["fixture"]).name
+        payload = _payload_for_file(fixture_name)
+        intent_candidates.append(
+            {
+                "id": item["id"],
+                "title": item.get("title"),
+                "case_type": item.get("case_type"),
+                "role": "candidate",
+                "fixture": item.get("fixture"),
+                "file": fixture_name,
+                "question": item.get("question") or payload.get("question"),
+                "case": payload.get("case"),
+                "candidates": payload.get("candidates"),
+                "source": "intent_candidate",
+                "keyword_expected_hit": bool(item.get("keyword_expected_hit")),
+                "notes": item.get("notes"),
             }
         )
 
     return {
         "baseline_cases": baseline_cases,
         "extra_examples": extra_examples,
+        "intent_candidates": intent_candidates,
     }
 
 

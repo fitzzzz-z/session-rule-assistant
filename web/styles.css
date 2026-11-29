@@ -40,3 +40,12 @@ th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; font-size: 
 .kind { font-weight: 600; }
 #candidates-panel pre { background: #f6f5f2; padding: 8px; overflow: auto; font-size: 0.8rem; }
 @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.status-pill { margin-left: auto; font-size: 0.85rem; background: #333; color: #eee; padding: 2px 10px; }
+.status-on { background: #184a2e; color: #d7f5e3; }
+.status-off { background: #333; color: #ddd; }
+.status-fallback { background: #5a3d00; color: #ffe8b3; }
+.routing-block { background: #eef3f8; border: 1px solid #c9d6e5; padding: 8px 10px; margin: 8px 0; }
+.inline-flag { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 0; font-size: 0.9rem; color: #333; }
+.inline-flag input { width: auto; margin-top: 2px; }

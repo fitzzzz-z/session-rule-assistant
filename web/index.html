@@ -11,6 +11,7 @@
     <strong>课次规则助手 · 规则裁决台</strong>
     <a href="/">裁决</a>
     <a href="/eval.html">评测结果</a>
+    <span id="routing-status" class="status-pill">正在读取路由状态…</span>
   </header>
   <main>
     <section>
@@ -18,6 +19,10 @@
       <p class="note">本台只对仓库内合成课次做规则裁决，并展开依据链。不连接教务系统、真实课次库或日历，也不是排课或签到台账。</p>
       <label for="question">问题</label>
       <textarea id="question" placeholder="例如：这节课扣多少课时？"></textarea>
+      <label class="inline-flag" for="llm_routing">
+        <input id="llm_routing" type="checkbox">
+        本次启用 LLM 路由（只分类问句意图，不改变裁决工具；无密钥时回退关键词）
+      </label>
       <button id="submit" type="button">提交裁决</button>
       <div class="verdict" id="verdict">
         <p class="note">提交后这里显示结论：是否扣课、时数、不适用、证据不足或歧义；依据链可展开。</p>

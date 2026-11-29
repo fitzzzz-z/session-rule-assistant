@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from orchestrator.llm import CompleteChat
+from orchestrator.routing import resolve_intent
 from tools.calculate import CalculateTool
 from tools.pack import clause_by_id
 from tools.refuse import RefuseTool
@@ -45,10 +47,11 @@ def _summary_for_computed(kind: str, hours: Any, duration_hours: Any, priority_s
 
 
 class Orchestrator:
-    def __init__(self) -> None:
+    def __init__(self, complete_chat: CompleteChat | None = None) -> None:
         self.retrieve = RetrieveTool()
         self.calculate = CalculateTool()
         self.refuse = RefuseTool()
+        self.complete_chat = complete_chat
 
     def adjudicate(self, payload: dict[str, Any]) -> dict[str, Any]:
         payload = payload or {}
@@ -57,10 +60,24 @@ class Orchestrator:
         candidates = payload.get("candidates")
         tools_called: list[dict[str, str]] = []
 
-        refused = self.refuse.inspect(question=question, case=case, candidates=candidates)
+        routing = resolve_intent(question, payload, complete_chat=self.complete_chat)
+        routing_data = routing.to_dict()
+        hours_intent = routing.asks_one_on_one_hours
+
+        refused = self.refuse.inspect(
+            question=question,
+            case=case,
+            candidates=candidates,
+            asks_one_on_one_hours=hours_intent,
+        )
         tools_called.append({"tool": refused.tool, "reason": refused.reason})
 
-        retrieved = self.retrieve.retrieve(question=question, case=case, candidates=candidates)
+        retrieved = self.retrieve.retrieve(
+            question=question,
+            case=case,
+            candidates=candidates,
+            asks_one_on_one_hours=hours_intent,
+        )
         tools_called.append({"tool": retrieved.tool, "reason": retrieved.reason})
 
         if refused.data.get("applies"):
@@ -83,6 +100,7 @@ class Orchestrator:
                     conflicts=refused.data.get("conflicts") or [],
                     ambiguities=refused.data.get("ambiguities") or [],
                     anomaly=refused.data.get("anomaly"),
+                    routing=routing_data,
                 ),
             }
 
@@ -110,6 +128,7 @@ class Orchestrator:
                     conflicts=calculated.data.get("conflicts") or [],
                     ambiguities=[],
                     anomaly=calculated.data.get("anomaly"),
+                    routing=routing_data,
                 ),
             }
 
@@ -143,5 +162,6 @@ class Orchestrator:
                 conflicts=[],
                 ambiguities=[],
                 anomaly=calculated.data.get("anomaly"),
+                routing=routing_data,
             ),
         }

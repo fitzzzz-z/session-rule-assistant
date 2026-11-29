@@ -8,7 +8,7 @@ from api.handler import adjudicate
 from evaluation.score import score_baseline
 from tools.pack import clause_by_id
 
-from tests.support import load_case
+from tests.support import isolate_llm_env, load_case
 
 PACK_IDS = set(clause_by_id())
 
@@ -22,6 +22,10 @@ def _run(name: str, question: str | None = None) -> dict:
             "candidates": candidates,
         }
     )
+
+
+def setUpModule() -> None:
+    isolate_llm_env()
 
 
 class OrchestratorFootgunTest(unittest.TestCase):

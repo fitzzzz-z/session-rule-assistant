@@ -110,17 +110,27 @@ def score_response(item: dict[str, Any], response: dict[str, Any]) -> list[str]:
     return errors
 
 
-def run_case(item: dict[str, Any]) -> dict[str, Any]:
+def run_case(
+    item: dict[str, Any],
+    *,
+    llm_routing: bool = False,
+    complete_chat=None,
+    extra_meta: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     fixture_name = Path(item["fixture"]).name
     file_question, case, candidates = load_case(fixture_name)
     question = item.get("question") or file_question
+    meta: dict[str, Any] = {"client": "eval", "llm_routing": bool(llm_routing)}
+    if extra_meta:
+        meta.update(extra_meta)
     response = adjudicate(
         {
             "question": question,
             "case": case,
             "candidates": candidates,
-            "meta": {"client": "eval"},
-        }
+            "meta": meta,
+        },
+        complete_chat=complete_chat,
     )
     errors = score_response(item, response)
     return {
@@ -133,9 +143,17 @@ def run_case(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def score_baseline(cases_path: Path | None = None) -> dict[str, Any]:
+def score_baseline(
+    cases_path: Path | None = None,
+    *,
+    llm_routing: bool = False,
+    complete_chat=None,
+) -> dict[str, Any]:
     payload = json.loads((cases_path or BASELINE_CASES).read_text(encoding="utf-8"))
-    results = [run_case(item) for item in payload["cases"]]
+    results = [
+        run_case(item, llm_routing=llm_routing, complete_chat=complete_chat)
+        for item in payload["cases"]
+    ]
     passed = sum(1 for item in results if item["passed"])
     failed_ids = [item["id"] for item in results if not item["passed"]]
     return {

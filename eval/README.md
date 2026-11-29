@@ -17,3 +17,13 @@ python3 eval/baseline/score_e2e.py
 ```
 
 评测页走 `GET /api/eval/summary`：读取 `candidate/results/e2e-scores.json`（若有）并对照冻结基线期望。也可在评测页或通过 `POST /api/eval/score` 按现行口径重新跑分，结果只写入候选目录，不得写回 `baseline/`。
+
+循环课问句改写是未冻结候选集，用来检验可替换的意图路由，不改冻结 18 题的期望：
+
+```bash
+python3 eval/candidate/score_intent.py                 # 关键词路径；部分改写题预计失败
+python3 eval/candidate/score_intent.py --mode mock-llm # 确定性 mock，用于验证路由层
+python3 eval/candidate/score_intent.py --mode llm      # 使用环境变量中的可选密钥
+```
+
+结果写入 `candidate/results/intent-scores.json`。评测页也会列出该候选集，并标明当前是否启用了 LLM 路由。

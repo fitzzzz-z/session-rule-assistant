@@ -7,9 +7,13 @@ import unittest
 from tools.pack import clause_by_id
 from tools.refuse import RefuseTool, is_one_on_one_hours_question
 
-from tests.support import load_case
+from tests.support import isolate_llm_env, load_case
 
 PACK_IDS = set(clause_by_id())
+
+
+def setUpModule() -> None:
+    isolate_llm_env()
 
 
 class RefuseFixturesTest(unittest.TestCase):
@@ -121,6 +125,9 @@ class QuestionMarkerTest(unittest.TestCase):
         self.assertTrue(is_one_on_one_hours_question("按课消怎么算？"))
         self.assertFalse(is_one_on_one_hours_question("循环课在哪个教室？"))
         self.assertFalse(is_one_on_one_hours_question(""))
+        self.assertFalse(is_one_on_one_hours_question("这节循环课要不要扣？"))
+        self.assertFalse(is_one_on_one_hours_question("循环课-晨间组这节课怎么计费？"))
+        self.assertFalse(is_one_on_one_hours_question("这节循环课要扣吗？"))
 
 
 if __name__ == "__main__":

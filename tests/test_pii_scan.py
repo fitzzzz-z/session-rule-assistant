@@ -36,7 +36,7 @@ def _iter_text_files():
             continue
         if path.name == "test_pii_scan.py":
             continue
-        if path.suffix.lower() in TEXT_SUFFIXES or path.name in {".gitignore", "README"}:
+        if path.suffix.lower() in TEXT_SUFFIXES or path.name in {".gitignore", "README", ".env.example", "LICENSE"}:
             yield path
 
 

@@ -7,3 +7,13 @@
 - `pending-freeze.md`：用户已看过的题面、课次要点与预期结论说明
 - `pending-freeze.json`：升格前的机器可读副本（题体与基线一致）
 - `check_pending_freeze.py`：用 calculate / refuse 硬规则复核题集；基线请优先跑 `../baseline/check_baseline.py`
+
+第五步起增加循环课问句改写候选集，用于检验可替换的自然语言路由，不得写回基线，也不得改已冻结期望：
+
+- `intent-paraphrases.json`：至少覆盖「要不要扣」「怎么计费」等关键词可能漏判的说法，另有一道关键词对照题
+- `score_intent.py`：独立跑分，写入 `results/intent-scores.json`
+
+```bash
+python3 eval/candidate/score_intent.py
+python3 eval/candidate/score_intent.py --mode mock-llm
+```

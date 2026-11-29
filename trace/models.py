@@ -19,9 +19,10 @@ def make_trace(
     conflicts: list[str] | None = None,
     ambiguities: list[str] | None = None,
     anomaly: str | None = None,
+    routing: dict[str, Any] | None = None,
     trace_id: str | None = None,
 ) -> dict[str, Any]:
-    """Build a contract-shaped justification chain. anomaly is optional but always present."""
+    """Build a contract-shaped justification chain. anomaly and routing are optional but always present."""
     return {
         "trace_id": trace_id or new_trace_id(),
         "clauses_used": list(clauses_used or []),
@@ -31,6 +32,7 @@ def make_trace(
         "conflicts": list(conflicts or []),
         "ambiguities": list(ambiguities or []),
         "anomaly": anomaly,
+        "routing": routing,
     }
 
 

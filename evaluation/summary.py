@@ -14,6 +14,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from evaluation.score import RESULTS_PATH, score_baseline, write_scores
+from orchestrator.routing import routing_status
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = ROOT / "eval" / "case-types" / "catalog.json"
@@ -202,6 +203,7 @@ def load_eval_summary(
         "failed": failed if scored else None,
         "failed_ids": [row["id"] for row in all_rows if row["passed"] is False],
         "groups": groups,
+        "llm_routing": routing_status(),
     }
     if parse_error:
         summary["scores_error"] = parse_error

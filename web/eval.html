@@ -11,6 +11,7 @@
     <strong>课次规则助手 · 评测结果</strong>
     <a href="/">裁决</a>
     <a href="/eval.html">评测结果</a>
+    <span id="routing-status" class="status-pill">正在读取路由状态…</span>
   </header>
   <main class="eval-main">
     <section>
@@ -22,6 +23,17 @@
       </div>
       <p class="counts" id="counts">正在读取跑分结果…</p>
       <div id="groups"></div>
+    </section>
+    <section>
+      <h1>循环课问句候选集</h1>
+      <p class="note" id="intent-policy">未冻结。用于检验可替换的问句路由，不改基线期望。关键词路径下，「要不要扣」「怎么计费」等说法可能漏判。</p>
+      <div class="actions">
+        <button id="rescore-intent-keyword" type="button">按关键词跑候选集</button>
+        <button id="rescore-intent-mock" type="button">按 mock LLM 跑候选集</button>
+        <p class="note" id="intent-meta">结果写入候选目录，不写回基线。</p>
+      </div>
+      <p class="counts" id="intent-counts">正在读取候选问法…</p>
+      <div id="intent-results"></div>
     </section>
   </main>
   <script src="/eval.js"></script>

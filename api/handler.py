@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from orchestrator.llm import CompleteChat
 from orchestrator.orchestrator import Orchestrator
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,7 +16,11 @@ def load_contract() -> dict[str, Any]:
     return json.loads((ROOT / "api" / "contract.json").read_text(encoding="utf-8"))
 
 
-def adjudicate(payload: dict[str, Any]) -> dict[str, Any]:
+def adjudicate(
+    payload: dict[str, Any],
+    *,
+    complete_chat: CompleteChat | None = None,
+) -> dict[str, Any]:
     question = (payload or {}).get("question")
     if not isinstance(question, str) or not question.strip():
         return {
@@ -35,6 +40,8 @@ def adjudicate(payload: dict[str, Any]) -> dict[str, Any]:
                 "missing_fields": ["question"],
                 "conflicts": [],
                 "ambiguities": [],
+                "anomaly": None,
+                "routing": None,
             },
         }
-    return Orchestrator().adjudicate(payload)
+    return Orchestrator(complete_chat=complete_chat).adjudicate(payload)

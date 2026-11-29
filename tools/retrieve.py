@@ -32,6 +32,7 @@ def select_clause_ids(
     question: str | None,
     case: dict[str, Any] | None = None,
     candidates: list[dict[str, Any]] | None = None,
+    asks_one_on_one_hours: bool | None = None,
 ) -> list[str]:
     """Return pack ids that apply to this question and case. Never invent ids."""
     case = case or {}
@@ -52,7 +53,12 @@ def select_clause_ids(
         add("R-ID-001")
         return selected
 
-    if case.get("is_recurring_group") is True and is_one_on_one_hours_question(question):
+    hours_intent = (
+        is_one_on_one_hours_question(question)
+        if asks_one_on_one_hours is None
+        else bool(asks_one_on_one_hours)
+    )
+    if case.get("is_recurring_group") is True and hours_intent:
         add("R-SCOPE-001")
         return selected
 
@@ -106,10 +112,16 @@ class RetrieveTool:
         question: str | None = None,
         case: dict[str, Any] | None = None,
         candidates: list[dict[str, Any]] | None = None,
+        asks_one_on_one_hours: bool | None = None,
     ) -> ToolResult:
         pack = load_pack()
         index = clause_by_id()
-        clause_ids = select_clause_ids(question, case, candidates)
+        clause_ids = select_clause_ids(
+            question,
+            case,
+            candidates,
+            asks_one_on_one_hours=asks_one_on_one_hours,
+        )
         unknown = unknown_mentioned_ids(question)
         # Defense in depth: drop anything not in the pack, including names from the question.
         clause_ids = [clause_id for clause_id in clause_ids if clause_id in index]

@@ -7,6 +7,7 @@ Does not modify cases.json.
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -17,8 +18,15 @@ if str(ROOT) not in sys.path:
 from evaluation.score import score_baseline, write_scores  # noqa: E402
 
 
-def main() -> int:
-    report = score_baseline()
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="对冻结基线 18 题做端到端打分（默认关闭 LLM）")
+    parser.add_argument(
+        "--llm-routing",
+        action="store_true",
+        help="启用请求级 LLM 路由（测试请用 mock，默认关闭以保证 18/18 可复现）",
+    )
+    args = parser.parse_args(argv)
+    report = score_baseline(llm_routing=bool(args.llm_routing))
     path = write_scores(report)
     print(
         f"端到端评测：{report['passed']}/{report['case_count']} 通过，失败 {report['failed']}。"

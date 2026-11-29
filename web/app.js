@@ -9,7 +9,7 @@ const KIND_LABELS = {
   not_implemented: "尚未实现",
 };
 
-let fixturesCatalog = { baseline_cases: [], extra_examples: [] };
+let fixturesCatalog = { baseline_cases: [], extra_examples: [], intent_candidates: [] };
 let candidatesState = null;
 let currentTimezone = "Asia/Shanghai";
 
@@ -119,7 +119,11 @@ function fillCase(caseData) {
 }
 
 function findCatalogItem({ id, file }) {
-  const lists = [...(fixturesCatalog.baseline_cases || []), ...(fixturesCatalog.extra_examples || [])];
+  const lists = [
+    ...(fixturesCatalog.baseline_cases || []),
+    ...(fixturesCatalog.extra_examples || []),
+    ...(fixturesCatalog.intent_candidates || []),
+  ];
   if (id) return lists.find((item) => item.id === id) || null;
   if (file) return lists.find((item) => item.file === file) || null;
   return null;
@@ -187,6 +191,53 @@ function joinList(items) {
   return (items || []).length ? escapeHtml((items || []).join("、")) : "（无）";
 }
 
+function formatRoutingStatus(status) {
+  const routing = status && status.llm_routing ? status.llm_routing : status || {};
+  const el = $("routing-status");
+  if (!el) return;
+  if (routing.enabled) {
+    el.className = "status-pill status-on";
+    el.textContent = `LLM 路由：已启用${routing.model ? "（" + routing.model + "）" : ""}`;
+  } else if (routing.requested && !routing.has_api_key) {
+    el.className = "status-pill status-fallback";
+    el.textContent = "LLM 路由：已开开关但无密钥，将回退关键词";
+  } else {
+    el.className = "status-pill status-off";
+    el.textContent = "LLM 路由：未启用（关键词硬定性）";
+  }
+  const box = $("llm_routing");
+  if (box && box.dataset.userTouched !== "true") {
+    box.checked = Boolean(routing.requested && routing.has_api_key);
+  }
+}
+
+function routingBlock(trace) {
+  const routing = (trace && trace.routing) || null;
+  if (!routing) {
+    return `<div class="routing-block"><p>问句路由：本次未记录路由结果。</p></div>`;
+  }
+  const sourceLabel = { keyword: "关键词硬定性", llm: "LLM 路由", fallback: "失败后回退关键词" }[routing.source] || routing.source;
+  const intent = routing.asks_one_on_one_hours ? "判定问句在问一对一课消、计费或扣课" : "未将问句判定为一对一课消/计费意图";
+  const impact = routing.affected_decision
+    ? "影响：关键词未命中，由 LLM 补上意图后交回编排器（循环课将走不适用）。"
+    : routing.source === "fallback"
+      ? "影响：路由失败，裁决仍按关键词硬定性，未改写拒答或计算结果。"
+      : routing.source === "llm"
+        ? "影响：LLM 已参与意图分类，但关键词命中不会被否定；裁决仍由 refuse / retrieve / calculate 给出。"
+        : "影响：未启用 LLM，裁决按关键词硬定性进行。";
+  const fallback = routing.fallback_reason
+    ? `<p>回退原因：${escapeHtml(routing.fallback_reason)}</p>`
+    : "";
+  return `
+    <div class="routing-block">
+      <p><strong>问句路由：</strong>${escapeHtml(sourceLabel)}　${escapeHtml(intent)}</p>
+      <p>${escapeHtml(routing.summary || "")}</p>
+      <p>${escapeHtml(impact)}</p>
+      ${fallback}
+    </div>
+  `;
+}
+
 function renderVerdict(data, { expandTrace = false } = {}) {
   if (data && data.error && !data.verdict) {
     $("verdict").innerHTML = `<p class="fail">${escapeHtml(data.error)}</p>`;
@@ -212,6 +263,7 @@ function renderVerdict(data, { expandTrace = false } = {}) {
     <details id="trace-panel" ${expandTrace ? "open" : ""}>
       <summary>展开完整依据链 / 决策轨迹</summary>
       <p>轨迹编号：<code>${escapeHtml(trace.trace_id || "—")}</code></p>
+      ${routingBlock(trace)}
       <p>为何算或为何拒答：${escapeHtml(trace.decision_reason || "—")}</p>
       ${toolList(trace)}
       ${clauseList(trace.clauses_used, "依据链引用条款")}
@@ -228,7 +280,7 @@ async function submitAdjudicate({ expandTrace = false } = {}) {
   const payload = {
     question,
     case: buildCase(),
-    meta: { client: "web" },
+    meta: { client: "web", llm_routing: Boolean($("llm_routing") && $("llm_routing").checked) },
   };
   if (candidatesState) payload.candidates = candidatesState;
   const res = await fetch("/api/adjudicate", {
@@ -261,6 +313,11 @@ async function init() {
       $("verdict").innerHTML = `<p class="fail">${escapeHtml(error.message || error)}</p>`;
     });
   });
+  if ($("llm_routing")) {
+    $("llm_routing").addEventListener("change", () => {
+      $("llm_routing").dataset.userTouched = "true";
+    });
+  }
   $("fixture").addEventListener("change", async (event) => {
     const value = event.target.value;
     if (!value) {
@@ -280,9 +337,21 @@ async function init() {
     const res = await fetch("/api/fixtures");
     fixturesCatalog = await res.json();
     addOptions($("fixture"), "冻结基线 18 题", fixturesCatalog.baseline_cases || [], "id");
+    addOptions($("fixture"), "循环课问句候选集（未冻结）", fixturesCatalog.intent_candidates || [], "id");
     addOptions($("fixture"), "其他合成案例（未收入冻结基线）", fixturesCatalog.extra_examples || [], "file");
   } catch (error) {
     $("verdict").innerHTML = `<p class="fail">无法载入合成案例目录：${escapeHtml(error.message || error)}</p>`;
+  }
+
+  try {
+    const statusRes = await fetch("/api/status");
+    if (statusRes.ok) formatRoutingStatus(await statusRes.json());
+  } catch (error) {
+    const el = $("routing-status");
+    if (el) {
+      el.className = "status-pill status-fallback";
+      el.textContent = "LLM 路由：无法读取状态";
+    }
   }
 
   const params = new URLSearchParams(window.location.search);

@@ -9,8 +9,10 @@ from pathlib import Path
 from typing import Any
 
 from api.handler import adjudicate
+from evaluation.intent_score import score_intent_cases, write_intent_scores
 from evaluation.score import score_baseline, write_scores
 from evaluation.summary import load_eval_summary
+from orchestrator.routing import load_dotenv
 from tools.calculate import CalculateTool
 from tools.refuse import RefuseTool
 from tools.retrieve import RetrieveTool
@@ -24,6 +26,12 @@ def _build_parser() -> argparse.ArgumentParser:
     adj.add_argument("--question", required=True)
     adj.add_argument("--case", help="指向合成本案 JSON 的路径")
     adj.add_argument("--candidates", help="指向多条候选课次 JSON 数组的路径")
+    adj.add_argument(
+        "--llm-routing",
+        choices=["on", "off"],
+        default=None,
+        help="覆盖环境变量 SESSION_RULE_LLM_ROUTING；默认跟随环境",
+    )
 
     calc = sub.add_parser("calculate", help="按硬规则计算时长档位、有效课消与是否扣课")
     calc.add_argument("--case", required=True, help="指向合成本案 JSON 的路径")
@@ -39,7 +47,9 @@ def _build_parser() -> argparse.ArgumentParser:
     ret.add_argument("--candidates", help="指向多条候选课次 JSON 数组的路径")
 
     sub.add_parser("eval-summary", help="打印评测汇总（对照冻结基线与候选跑分，不写回基线）")
-    sub.add_parser("score-baseline", help="对冻结基线 18 题跑端到端裁决并打分")
+    sub.add_parser("score-baseline", help="对冻结基线 18 题跑端到端裁决并打分（默认关闭 LLM）")
+    intent = sub.add_parser("score-intent", help="对循环课问句候选集独立跑分（不写回基线）")
+    intent.add_argument("--mode", choices=["keyword", "mock-llm", "llm"], default="keyword")
     return parser
 
 
@@ -71,6 +81,7 @@ def load_request_payload(
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_dotenv()
     args = _build_parser().parse_args(argv)
     if args.cmd == "eval-summary":
         json.dump(load_eval_summary(), sys.stdout, ensure_ascii=False, indent=2)
@@ -115,7 +126,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if result.ok else 2
 
     if args.cmd == "score-baseline":
-        report = score_baseline()
+        report = score_baseline(llm_routing=False)
         path = write_scores(report)
         summary = {
             "passed": report["passed"],
@@ -128,7 +139,24 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write(chr(10))
         return 0 if report["failed"] == 0 else 1
 
+    if args.cmd == "score-intent":
+        report = score_intent_cases(mode=args.mode)
+        path = write_intent_scores(report)
+        summary = {
+            "mode": report["mode"],
+            "passed": report["passed"],
+            "failed": report["failed"],
+            "case_count": report["case_count"],
+            "failed_ids": report["failed_ids"],
+            "results_path": str(path),
+        }
+        json.dump(summary, sys.stdout, ensure_ascii=False, indent=2)
+        sys.stdout.write(chr(10))
+        return 0 if report["failed"] == 0 else 1
+
     payload = {"question": args.question, "meta": {"client": "cli"}}
+    if getattr(args, "llm_routing", None) is not None:
+        payload["meta"]["llm_routing"] = args.llm_routing
     if args.case:
         loaded = load_request_payload(args.case)
         if "case" in loaded:

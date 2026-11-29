@@ -190,6 +190,7 @@ class RefuseTool:
         question: str | None = None,
         case: dict[str, Any] | None = None,
         candidates: list[dict[str, Any]] | None = None,
+        asks_one_on_one_hours: bool | None = None,
     ) -> ToolResult:
         """Apply refusal hard rules in the documented triage order. Do not fill or guess fields."""
         ambiguities = identity_ambiguities(case, candidates)
@@ -200,7 +201,12 @@ class RefuseTool:
             )
 
         case = case or {}
-        if case.get("is_recurring_group") is True and is_one_on_one_hours_question(question):
+        hours_intent = (
+            is_one_on_one_hours_question(question)
+            if asks_one_on_one_hours is None
+            else bool(asks_one_on_one_hours)
+        )
+        if case.get("is_recurring_group") is True and hours_intent:
             label = case.get("recurring_class_label")
             label_text = f"「{label}」" if label else "循环课"
             return self.not_applicable(

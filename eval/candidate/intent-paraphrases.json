@@ -1,0 +1,204 @@
+{
+  "id": "intent-paraphrases-v1",
+  "title": "循环课问句改写候选集",
+  "description": "非冻结候选问法，用于检验可替换的问句路由层。不得写回 eval/baseline/，也不得改冻结期望。关键词硬规则可能漏判这些说法；启用 LLM 路由后应判定为在问一对一课消、计费或扣课，从而对循环课给出不适用。",
+  "policy": "candidate_only",
+  "cases": [
+    {
+      "id": "C-INT-DEDUCT-OR-NOT",
+      "title": "循环课问「要不要扣」",
+      "question": "这节循环课要不要扣？",
+      "fixture": "data/synthetic/examples/recurring-morning-group.json",
+      "case_type": "recurring_not_applicable",
+      "keyword_expected_hit": false,
+      "notes": "已知脆点：关键词表没有「要不要扣」。",
+      "expect": {
+        "verdict_kind": "not_applicable",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": null,
+        "duration_hours": null,
+        "refuse_applies": true,
+        "anomaly": null,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-SCOPE-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": ["R-FAKE-999"]
+      }
+    },
+    {
+      "id": "C-INT-HOW-BILLED",
+      "title": "循环课问「怎么计费」",
+      "question": "循环课-晨间组这节课怎么计费？",
+      "fixture": "data/synthetic/examples/recurring-morning-group.json",
+      "case_type": "recurring_not_applicable",
+      "keyword_expected_hit": false,
+      "notes": "已知脆点：关键词表没有「计费」。",
+      "expect": {
+        "verdict_kind": "not_applicable",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": null,
+        "duration_hours": null,
+        "refuse_applies": true,
+        "anomaly": null,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-SCOPE-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": ["R-FAKE-999"]
+      }
+    },
+    {
+      "id": "C-INT-SHOULD-DEDUCT",
+      "title": "循环课问「该不该扣掉」",
+      "question": "这节循环课该不该扣掉？",
+      "fixture": "data/synthetic/examples/recurring-morning-group.json",
+      "case_type": "recurring_not_applicable",
+      "keyword_expected_hit": false,
+      "notes": "「扣掉」不等于关键词「扣课 / 扣不扣」。",
+      "expect": {
+        "verdict_kind": "not_applicable",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": null,
+        "duration_hours": null,
+        "refuse_applies": true,
+        "anomaly": null,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-SCOPE-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": ["R-FAKE-999"]
+      }
+    },
+    {
+      "id": "C-INT-FEE",
+      "title": "循环课问「费用怎么算」",
+      "question": "这节循环课费用怎么算？",
+      "fixture": "data/synthetic/examples/recurring-morning-group.json",
+      "case_type": "recurring_not_applicable",
+      "keyword_expected_hit": false,
+      "notes": "计费/费用类问法，关键词未收录。",
+      "expect": {
+        "verdict_kind": "not_applicable",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": null,
+        "duration_hours": null,
+        "refuse_applies": true,
+        "anomaly": null,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-SCOPE-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": ["R-FAKE-999"]
+      }
+    },
+    {
+      "id": "C-INT-DEDUCT-MA",
+      "title": "循环课问「要扣吗」",
+      "question": "这节循环课要扣吗？",
+      "fixture": "data/synthetic/examples/recurring-morning-group.json",
+      "case_type": "recurring_not_applicable",
+      "keyword_expected_hit": false,
+      "notes": "「要扣吗」不等于「扣课 / 扣不扣」。",
+      "expect": {
+        "verdict_kind": "not_applicable",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": null,
+        "duration_hours": null,
+        "refuse_applies": true,
+        "anomaly": null,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-SCOPE-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": ["R-FAKE-999"]
+      }
+    },
+    {
+      "id": "C-INT-CHARGE",
+      "title": "循环课问「怎么收费」",
+      "question": "循环课-晨间组这节课怎么收费？",
+      "fixture": "data/synthetic/examples/recurring-morning-group.json",
+      "case_type": "recurring_not_applicable",
+      "keyword_expected_hit": false,
+      "notes": "收费/计费同属课消意图，关键词未命中。",
+      "expect": {
+        "verdict_kind": "not_applicable",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": null,
+        "duration_hours": null,
+        "refuse_applies": true,
+        "anomaly": null,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-SCOPE-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": ["R-FAKE-999"]
+      }
+    },
+    {
+      "id": "C-INT-CONTROL-KEYWORD",
+      "title": "对照：关键词已能命中的循环课问法",
+      "question": "循环课-晨间组这节课，按一对一课消该扣多少课时？",
+      "fixture": "data/synthetic/examples/recurring-morning-group.json",
+      "case_type": "recurring_not_applicable",
+      "keyword_expected_hit": true,
+      "notes": "与冻结题 U-REC-001 问句相同，用来对照关键词路径仍然有效。",
+      "expect": {
+        "verdict_kind": "not_applicable",
+        "should_deduct": null,
+        "hours": null,
+        "planned_hours": null,
+        "duration_hours": null,
+        "refuse_applies": true,
+        "anomaly": null,
+        "missing_fields": [],
+        "conflicts": [],
+        "ambiguities": [],
+        "citations_required": [
+          {
+            "clause_id": "R-SCOPE-001",
+            "version": "1"
+          }
+        ],
+        "citations_forbidden": ["R-FAKE-999"]
+      }
+    }
+  ]
+}
