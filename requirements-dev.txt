@@ -1,0 +1,2 @@
+# 只给 scripts/screenshot.py 用。默认运行仍是标准库，不要把这些依赖写进 requirements.txt。
+playwright
