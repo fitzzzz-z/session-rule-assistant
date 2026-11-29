@@ -20,7 +20,7 @@
 需要 Python 3.11+（标准库即可，默认不安装第三方包，也不要求 API 密钥）。
 
 ```bash
-cd /workspace/session-rule-assistant
+在仓库根目录执行：
 
 # 硬规则与编排器测试（含路由层的 mock；默认单测不发外网请求）
 python3 -m unittest discover -s tests -v
