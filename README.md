@@ -74,6 +74,30 @@ cp .env.example .env
 
 `.env` 已被 git 忽略。不要把密钥写进仓库、提交信息或界面文案。
 
+## 已知限制
+
+冻结基线 18 题（`eval/baseline/cases.json`）与未冻结候选集 `eval/candidate/intent-paraphrases.json` 是两套题。18/18 只表示冻结题在默认关键词路径下与已冻结期望一致。候选集另有独立跑分，用来露出关键词路由漏掉的循环课改写。
+
+在仓库根目录执行：
+
+```bash
+python3 eval/candidate/score_intent.py
+```
+
+默认是关键词模式，不改用例、不改期望。本次结果为 **1/7 通过，失败 6**。通过的是关键词对照题 `C-INT-CONTROL-KEYWORD`。失败题号为 `C-INT-DEDUCT-OR-NOT`、`C-INT-HOW-BILLED`、`C-INT-SHOULD-DEDUCT`、`C-INT-FEE`、`C-INT-DEDUCT-MA`、`C-INT-CHARGE`。六题的期望结论都是 `not_applicable`，并且必须引用 `R-SCOPE-001`。实际结论都是 `insufficient_evidence`，`missing_fields=['planned_hours']`，引用里没有 `R-SCOPE-001`。
+
+关键词表只包含「课时」「课消」「扣课」「扣多少」「扣不扣」「一对一」「折算」「折成」。下面三题用了表外说法，彼此措辞不同，都来自上述失败集。路由记录为 `source=keyword`、`asks_one_on_one_hours=false`，未启用 LLM。循环课只有在该意图为真时，拒答才会返回 `not_applicable` 并引用 `R-SCOPE-001`。意图未命中时，拒答继续检查计划课时；这三题的合成案例 `planned_hours` 为空，于是得到 `insufficient_evidence`。依据链里的工具只有 refuse 与 retrieve，calculate 未被调用。
+
+- `C-INT-DEDUCT-OR-NOT`，问句：「这节循环课要不要扣？」。失败原因：「要不要扣」不在关键词表中，表内相近项是「扣课」「扣不扣」「扣多少」。当前降级：关键词未命中 → 不把问句判成一对一课消、计费或扣课 → 拒答不返回 `not_applicable` → 因缺少 `planned_hours` 得到 `insufficient_evidence`。期望是 `not_applicable`，并引用 `R-SCOPE-001`。
+- `C-INT-HOW-BILLED`，问句：「循环课-晨间组这节课怎么计费？」。失败原因：关键词表没有「计费」。当前降级与上一题相同：关键词未命中，实际 `insufficient_evidence`（`missing_fields=['planned_hours']`），期望 `not_applicable`（必引 `R-SCOPE-001`）。
+- `C-INT-CHARGE`，问句：「循环课-晨间组这节课怎么收费？」。失败原因：关键词表没有「收费」。当前降级：关键词未命中 → 不把问句判成一对一课消、计费或扣课 → 拒答不返回 `not_applicable` → 因缺少 `planned_hours` 得到 `insufficient_evidence`。期望是 `not_applicable`，并引用 `R-SCOPE-001`。
+
+同一次跑分里还有三题失败，降级方式相同，这里不逐条展开：「这节循环课该不该扣掉？」（`C-INT-SHOULD-DEDUCT`）、「这节循环课费用怎么算？」（`C-INT-FEE`）、「这节循环课要扣吗？」（`C-INT-DEDUCT-MA`）。
+
+没有 `SESSION_RULE_LLM_API_KEY` 时，路由保持关键词。配置密钥并打开 `SESSION_RULE_LLM_ROUTING=on` 之后，LLM 路由只判断问句是否在问一对一课消、计费或扣课；判为是时，循环课才会走不适用规则。裁决仍由 refuse / retrieve / calculate 给出。`python3 eval/candidate/score_intent.py --mode mock-llm` 用确定性替身覆盖这些改写，本次为 7/7 通过。该数字只说明路由接线能接住上述说法，不表示已接入的线上模型达到这一通过率。
+
+能力范围仍以文首「不做」为准，本节不另列范围：排课日历、学生档案、签到看板、多窗口 Agent 可视化、辩论循环、微调、K8s。不连接现行教务系统、真实课次库或日历。
+
 ## 什么是合成数据
 
 `data/synthetic/` 里的学员编号、课次和时间都是为评测与演示编造的。不是真实课次，不含真实姓名或联系方式。公开规则里的循环课类名也是合成的。学员只用 `学员-A` / `学员-B`，循环课类型只用 `循环课-晨间组` / `循环课-周末组`。
