@@ -119,16 +119,19 @@ python3 eval/candidate/score_intent.py
 | 路径 | 作用 |
 | --- | --- |
 | `docs/架构与设计约束.md` | 一页制约束与整体架构 |
+| `docs/screenshots/` | 裁决台、依据链与评测页的页面截图 |
 | `rules/` | 条款 schema 与草稿条款 |
 | `schema/` | 课次固定字段 |
 | `tools/` | 检索、计算与拒答：检索只返回条款包中的编号 |
 | `orchestrator/` | 编排入口（可替换；先路由问句意图，再按固定顺序分流拒答 / 检索 / 计算） |
 | `orchestrator/routing.py` | 可替换的问句意图路由（默认关键词，可选 LLM） |
 | `trace/` | 依据链结构 |
-| `eval/` | 评测用例类型与已冻结基线（只读，18 题） |
+| `eval/` | 评测数据与入口脚本：用例类型、只读官方基线（18 题）、候选集，以及 `score_e2e.py` 等 |
 | `eval/candidate/intent-paraphrases.json` | 未冻结的循环课问句候选集 |
+| `evaluation/` | 打分库，供 API、CLI 与测试导入 |
 | `api/` | CLI 与 Web 共用的请求/响应合同 |
 | `web/` | 裁决台与评测页（静态页，走现行 api/ 合同） |
+| `scripts/` | 可选截图脚本 `screenshot.py`（Playwright 见 `requirements-dev.txt`） |
 | `data/synthetic/` | 合成课次与案例（演示和评测用） |
 | `.env.example` | 可选 LLM 路由的环境变量样例 |
 
