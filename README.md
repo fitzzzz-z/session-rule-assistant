@@ -1,5 +1,7 @@
 # 课次规则助手
 
+[![tests](https://github.com/fitzzzz-z/session-rule-assistant/actions/workflows/tests.yml/badge.svg)](https://github.com/fitzzzz-z/session-rule-assistant/actions/workflows/tests.yml)
+
 公开作品：音乐工作室一对一教务的**规则裁决台**。它回答「这节课扣不扣、扣多少、依据哪几条」，不是教务管理系统。
 
 能力范围：规则问答（带条款引用）、课时计算、是否扣课。
