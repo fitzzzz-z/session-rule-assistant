@@ -38,7 +38,7 @@ def _build_parser() -> argparse.ArgumentParser:
     ret.add_argument("--case", help="指向合成本案 JSON 的路径")
     ret.add_argument("--candidates", help="指向多条候选课次 JSON 数组的路径")
 
-    sub.add_parser("eval-summary", help="打印评测类型占位汇总")
+    sub.add_parser("eval-summary", help="打印评测汇总（对照冻结基线与候选跑分，不写回基线）")
     sub.add_parser("score-baseline", help="对冻结基线 18 题跑端到端裁决并打分")
     return parser
 

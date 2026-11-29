@@ -55,7 +55,45 @@
     "eval_summary": {
       "method": "GET",
       "path": "/api/eval/summary",
-      "description": "评测页使用的汇总。基线分数只读，不得写回 baseline/；骨架评测页仍返回类型占位。"
+      "description": "评测页使用的汇总。读取 eval/candidate/results/e2e-scores.json（若存在）并对照冻结基线期望；不写回 baseline/。无跑分文件时 engine_status 为 not_scored，results 仍列出 18 题期望与问句。保留 groups[].placeholder_cases 以兼容旧调用方。",
+      "response": {
+        "engine_status": "scored | not_scored",
+        "results_path": "eval/candidate/results/e2e-scores.json",
+        "scored_at": "ISO-8601 时间，Asia/Shanghai，尚未跑分时为空",
+        "case_count": 18,
+        "passed": "number | null",
+        "failed": "number | null",
+        "failed_ids": [
+          "string"
+        ],
+        "groups": "按不开心路径分组，每组 results 含 id、问句、期望、实际、passed、errors、adjudicate_href",
+        "baseline_policy": "与 case-types/catalog.json 中政策字段相同"
+      }
+    },
+    "eval_score": {
+      "method": "POST",
+      "path": "/api/eval/score",
+      "description": "按现行口径对冻结 18 题现场打分，写入 eval/candidate/results/e2e-scores.json，不得写回 baseline/。响应形状与 GET /api/eval/summary 相同。",
+      "request": "无需请求体",
+      "response": "同 GET /api/eval/summary，且 engine_status 为 scored"
+    },
+    "fixtures": {
+      "method": "GET",
+      "path": "/api/fixtures",
+      "description": "列出仓库内合成案例与冻结 18 题，供主界面下拉载入。只读 data/synthetic/examples 与冻结题题面，不连真实教务数据。",
+      "response": {
+        "baseline_cases": "冻结 18 题：id、title、question、file、case、candidates",
+        "extra_examples": "未收入冻结基线的合成案例"
+      }
+    },
+    "fixture": {
+      "method": "GET",
+      "path": "/api/fixture",
+      "description": "按 id（冻结题号）或 file（examples 文件名）载入 question、case、candidates。仅允许合成目录中的文件名。",
+      "query": {
+        "id": "可选，如 U-BND-44",
+        "file": "可选，如 boundary-44.json"
+      }
     }
   }
 }

@@ -2,16 +2,41 @@
 body { margin: 0; }
 header, footer { padding: 12px 20px; background: #222; color: #fff; }
 header a, footer a { color: #fff; margin-right: 16px; }
+header strong { margin-right: 16px; }
 main { display: grid; grid-template-columns: 1.4fr 0.9fr; gap: 16px; padding: 16px 20px; align-items: start; }
+main.eval-main { grid-template-columns: 1fr; }
 section { background: #fff; border: 1px solid #ddd; padding: 16px; }
+.eval-group { margin-top: 20px; padding: 0; border: none; }
 h1, h2 { margin-top: 0; font-size: 1.1rem; }
+h2 small { font-weight: normal; color: #555; }
+h3 { margin: 16px 0 8px; font-size: 1rem; }
 label { display: block; margin: 8px 0 4px; font-size: 0.9rem; }
 input, select, textarea { width: 100%; box-sizing: border-box; padding: 6px; }
 textarea { min-height: 90px; }
 button { margin-top: 12px; padding: 8px 14px; }
+.actions { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 8px 0 12px; }
+.actions button { margin-top: 0; }
 .verdict { margin-top: 16px; padding: 12px; background: #f3f7fb; }
+.verdict p { margin: 0 0 8px; }
 details { margin-top: 8px; }
+details summary { cursor: pointer; }
 table { width: 100%; border-collapse: collapse; }
-th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; font-size: 0.9rem; }
+th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; font-size: 0.9rem; vertical-align: top; }
 .note { color: #555; font-size: 0.9rem; }
+.counts { margin: 0 0 12px; }
+.question-preview { color: #555; font-size: 0.85rem; margin-top: 4px; }
+.badge { display: inline-block; padding: 1px 8px; font-size: 0.85rem; }
+.badge-pass { background: #e4f5ea; color: #0a6b2d; }
+.badge-fail { background: #fdeaea; color: #a32020; }
+.badge-pending { background: #f1efe8; color: #555; }
+.pass, .fail { font-weight: 600; }
+.fail { color: #a32020; }
+.pass { color: #0a6b2d; }
+.row-fail td { background: #fff8f8; }
+.fail-reasons { margin-top: 8px; }
+.anomaly-flag { background: #fff4d6; border: 1px solid #e0c36c; padding: 8px; }
+.tools, .clauses { margin: 6px 0 8px; padding-left: 1.3rem; }
+.tool-step { color: #555; }
+.kind { font-weight: 600; }
+#candidates-panel pre { background: #f6f5f2; padding: 8px; overflow: auto; font-size: 0.8rem; }
 @media (max-width: 800px) { main { grid-template-columns: 1fr; } }

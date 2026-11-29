@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from pathlib import Path
 from typing import Any
+from zoneinfo import ZoneInfo
 
 from api.handler import adjudicate
 from tests.support import load_case
@@ -150,8 +152,10 @@ def write_scores(report: dict[str, Any], path: Path | None = None) -> Path:
     destination = path or RESULTS_PATH
     destination.parent.mkdir(parents=True, exist_ok=True)
     # Results go to candidate/results, never into eval/baseline/.
+    scored_at = report.get("scored_at") or datetime.now(ZoneInfo("Asia/Shanghai")).isoformat()
     slim = {
         "baseline": report["baseline"],
+        "scored_at": scored_at,
         "case_count": report["case_count"],
         "passed": report["passed"],
         "failed": report["failed"],

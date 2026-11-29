@@ -5,10 +5,11 @@ from __future__ import annotations
 import json
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 from api.handler import adjudicate
-from evaluation.summary import load_eval_summary
+from evaluation.fixtures import list_fixtures, load_fixture
+from evaluation.summary import load_eval_summary, rescore_and_save
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
@@ -26,21 +27,28 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
-        if parsed.path != "/api/adjudicate":
-            self.send_error(404)
+        if parsed.path == "/api/adjudicate":
+            length = int(self.headers.get("Content-Length") or 0)
+            raw = self.rfile.read(length) if length else b"{}"
+            try:
+                payload = json.loads(raw.decode("utf-8"))
+            except json.JSONDecodeError:
+                self._json(400, {"error": "invalid json"})
+                return
+            if isinstance(payload, dict):
+                payload.setdefault("meta", {})
+                if isinstance(payload["meta"], dict):
+                    payload["meta"].setdefault("client", "web")
+            self._json(200, adjudicate(payload if isinstance(payload, dict) else {}))
             return
-        length = int(self.headers.get("Content-Length") or 0)
-        raw = self.rfile.read(length) if length else b"{}"
-        try:
-            payload = json.loads(raw.decode("utf-8"))
-        except json.JSONDecodeError:
-            self._json(400, {"error": "invalid json"})
+        if parsed.path == "/api/eval/score":
+            # Drain any body so keep-alive clients stay in sync; scoring ignores it.
+            length = int(self.headers.get("Content-Length") or 0)
+            if length:
+                self.rfile.read(length)
+            self._json(200, rescore_and_save())
             return
-        if isinstance(payload, dict):
-            payload.setdefault("meta", {})
-            if isinstance(payload["meta"], dict):
-                payload["meta"].setdefault("client", "web")
-        self._json(200, adjudicate(payload if isinstance(payload, dict) else {}))
+        self.send_error(404)
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
@@ -50,6 +58,23 @@ class Handler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/contract":
             contract = json.loads((ROOT / "api" / "contract.json").read_text(encoding="utf-8"))
             self._json(200, contract)
+            return
+        if parsed.path == "/api/fixtures":
+            self._json(200, list_fixtures())
+            return
+        if parsed.path == "/api/fixture":
+            query = parse_qs(parsed.query, keep_blank_values=False)
+            case_id = (query.get("id") or [None])[0]
+            file = (query.get("file") or [None])[0]
+            try:
+                body = load_fixture(case_id=case_id, file=file)
+            except ValueError as exc:
+                self._json(400, {"error": str(exc)})
+                return
+            except FileNotFoundError as exc:
+                self._json(404, {"error": str(exc)})
+                return
+            self._json(200, body)
             return
         super().do_GET()
 

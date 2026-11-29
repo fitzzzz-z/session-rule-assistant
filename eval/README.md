@@ -16,4 +16,4 @@ python3 eval/baseline/check_baseline.py
 python3 eval/baseline/score_e2e.py
 ```
 
-评测页仍走 `evaluation/summary.py` 的类型占位汇总，本步未接线到真实跑分。
+评测页走 `GET /api/eval/summary`：读取 `candidate/results/e2e-scores.json`（若有）并对照冻结基线期望。也可在评测页或通过 `POST /api/eval/score` 按现行口径重新跑分，结果只写入候选目录，不得写回 `baseline/`。
