@@ -7,7 +7,7 @@ from typing import Any
 
 from evaluation.intent_score import load_intent_document
 from evaluation.summary import load_baseline_document
-from tests.support import EXAMPLES, load_case
+from evaluation.examples import EXAMPLES, load_case
 
 def _safe_example_name(file: str) -> str:
     # Reject any path-shaped value; only a bare examples/ filename is allowed.

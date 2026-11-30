@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tests.support import load_case  # noqa: E402
+from evaluation.examples import load_case  # noqa: E402
 from tools.calculate import CalculateTool  # noqa: E402
 from tools.pack import clause_by_id  # noqa: E402
 from tools.refuse import RefuseTool  # noqa: E402

@@ -1,7 +1,9 @@
 """Replaceable question-intent router.
 
-The router only classifies whether the question asks about one-on-one hours,
-consumption, deduction, or billing. It never produces a verdict or hours.
+The router only classifies whether the question asks about deduction,
+consumption, billing, or fee conversion. It never produces a verdict or hours,
+and it does not decide whether a recurring class falls under one-on-one rules;
+that scope check stays in the deterministic refuse tool (R-SCOPE-001).
 Keyword hard rules remain the default and coexist with optional LLM routing:
 when LLM is on and succeeds, the used intent is the union of both, so a
 keyword hit cannot be undone. On failure, the path falls back to keywords.

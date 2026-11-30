@@ -8,7 +8,8 @@ from api.handler import adjudicate
 from evaluation.score import score_baseline
 from tools.pack import clause_by_id
 
-from tests.support import isolate_llm_env, load_case
+from evaluation.examples import load_case
+from tests.support import isolate_llm_env
 
 PACK_IDS = set(clause_by_id())
 

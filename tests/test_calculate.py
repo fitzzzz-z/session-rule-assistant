@@ -6,7 +6,7 @@ import unittest
 
 from tools.calculate import CalculateTool, hours_for_minutes
 
-from tests.support import load_case
+from evaluation.examples import load_case
 
 
 class HoursForMinutesTest(unittest.TestCase):

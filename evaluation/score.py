@@ -9,7 +9,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from api.handler import adjudicate
-from tests.support import load_case
+from evaluation.examples import load_case
 from tools.pack import clause_by_id
 
 ROOT = Path(__file__).resolve().parents[1]

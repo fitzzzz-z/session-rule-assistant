@@ -7,7 +7,7 @@ import unittest
 from tools.pack import clause_by_id
 from tools.retrieve import RetrieveTool, mentioned_clause_ids, unknown_mentioned_ids
 
-from tests.support import load_case
+from evaluation.examples import load_case
 
 PACK_IDS = set(clause_by_id())
 

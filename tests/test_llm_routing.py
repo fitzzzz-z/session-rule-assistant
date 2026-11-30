@@ -16,9 +16,16 @@ from evaluation.intent_score import (
     write_intent_scores,
 )
 from evaluation.score import score_baseline
-from orchestrator.llm import LlmRoutingError, call_chat_completion, parse_intent_response
+from orchestrator.llm import (
+    INTENT_PROMPT_EXAMPLES,
+    SYSTEM_PROMPT,
+    LlmRoutingError,
+    call_chat_completion,
+    parse_intent_response,
+)
 from orchestrator.routing import ENV_API_KEY, ENV_ROUTING, load_dotenv, resolve_intent
-from tests.support import isolate_llm_env, load_case
+from evaluation.examples import load_case
+from tests.support import isolate_llm_env
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -310,6 +317,70 @@ class HttpClientSafetyTest(unittest.TestCase):
                 [{"role": "user", "content": "要不要扣？"}],
                 {"api_key": "", "base_url": "https://example.invalid/v1", "model": "demo"},
                 opener=opener,
+            )
+
+
+V1_LIVE_FALSE_NEGATIVES = (
+    "这节循环课要不要扣？",
+    "循环课-晨间组这节课怎么计费？",
+    "这节循环课该不该扣掉？",
+    "这节循环课费用怎么算？",
+    "这节循环课要扣吗？",
+    "循环课-晨间组这节课怎么收费？",
+    "这节循环课怎么给我算钱？",
+    "循环课-晨间组这节课课费怎么结？",
+    "循环课-晨间组要消几节？",
+    "循环课-周末组这节费用怎么算？",
+)
+
+SCHEDULE_OR_TEACHER_QUESTIONS = (
+    "这节循环课今天几点开始？",
+    "下午那节课换哪位老师？",
+    "循环课-晨间组在哪个教室上？",
+    "老师今天来吗？",
+)
+
+
+class RoutingPromptContractTest(unittest.TestCase):
+    def test_prompt_judges_billing_intent_not_course_type(self) -> None:
+        prompt = SYSTEM_PROMPT
+        for needle in ("扣课", "课消", "计费", "费用折算", "循环课", "R-SCOPE-001", "refuse", "老师", "时间"):
+            self.assertIn(needle, prompt)
+        self.assertIn("不要因为问句里出现「循环课」或未出现「一对一」就返回 false", prompt)
+        self.assertIn("字段名保持 asks_one_on_one_hours", prompt)
+        self.assertIn("不是「这节课是不是一对一」", prompt)
+        self.assertNotIn("只判断用户问题是否在询问一对一课时", prompt)
+
+    def test_prompt_examples_cover_recurring_billing_and_schedule(self) -> None:
+        hits = [item for item in INTENT_PROMPT_EXAMPLES if item["asks_one_on_one_hours"] is True]
+        misses = [item for item in INTENT_PROMPT_EXAMPLES if item["asks_one_on_one_hours"] is False]
+        self.assertGreaterEqual(len(hits), 2)
+        self.assertGreaterEqual(len(misses), 2)
+        self.assertTrue(any("循环课" in str(item["question"]) for item in hits))
+        self.assertTrue(any("老师" in str(item["question"]) or "几点" in str(item["question"]) for item in misses))
+        for item in INTENT_PROMPT_EXAMPLES:
+            question = str(item["question"])
+            flag = "true" if item["asks_one_on_one_hours"] else "false"
+            self.assertIn(question, SYSTEM_PROMPT)
+            self.assertIn(f'{{"asks_one_on_one_hours": {flag}}}', SYSTEM_PROMPT)
+            self.assertIn(question, SYSTEM_PROMPT)
+
+
+class MockIntentClassificationTest(unittest.TestCase):
+    def test_mock_hits_v1_live_false_negatives(self) -> None:
+        for question in V1_LIVE_FALSE_NEGATIVES:
+            raw = mock_complete_chat([{"role": "user", "content": question}], {})
+            self.assertTrue(
+                parse_intent_response(raw),
+                msg=f"mock-llm 应打中口语化循环课计费/扣课问法：{question}",
+            )
+
+    def test_mock_does_not_hit_schedule_or_teacher_questions(self) -> None:
+        for question in SCHEDULE_OR_TEACHER_QUESTIONS:
+            raw = mock_complete_chat([{"role": "user", "content": question}], {})
+            self.assertFalse(
+                parse_intent_response(raw),
+                msg=f"mock-llm 不应把纯时间/老师问句判为计费意图：{question}",
             )
 
 
