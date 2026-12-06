@@ -29,6 +29,17 @@
 
 ![评测页](docs/screenshots/03-eval.png)
 
+## Docker 一键部署（中小 B 交付版）
+
+镜像基于 `python:3.12-slim`（零第三方 Python 依赖、非 root 用户运行、默认结构化 JSON 访问日志与内置 `/healthz` 健康检查），默认仅绑定宿主机环回端口 `127.0.0.1:8765`：
+
+```bash
+docker compose up -d --build
+curl -fsS http://127.0.0.1:8765/healthz
+# 浏览器打开 http://127.0.0.1:8765/ （评测页 /eval.html）
+docker compose down
+```
+
 ## 如何跑
 
 需要 Python 3.11+（标准库即可，默认不安装第三方包，也不要求 API 密钥）。

@@ -1,0 +1,18 @@
+services:
+  session-rule-assistant:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: session-rule-assistant
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8765"
+      LOG_FORMAT: "json"
+      # 可选：启用活模型意图路由时填入（默认离线关键词硬定性，零 API 依赖）
+      LLM_ROUTING_ENABLED: "${LLM_ROUTING_ENABLED:-0}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      OPENAI_BASE_URL: "${OPENAI_BASE_URL:-}"
+      OPENAI_MODEL: "${OPENAI_MODEL:-}"
+    restart: unless-stopped

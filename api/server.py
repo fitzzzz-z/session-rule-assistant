@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
+from datetime import datetime, timezone
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -24,8 +27,18 @@ class Handler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(WEB), **kwargs)
 
     def log_message(self, fmt: str, *args) -> None:
-        sys_stderr_write = super().log_message
-        sys_stderr_write(fmt, *args)
+        if os.environ.get("LOG_FORMAT", "").lower() == "json":
+            record = {
+                "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "level": "info",
+                "service": "session-rule-assistant",
+                "client": self.address_string(),
+                "message": fmt % args,
+            }
+            sys.stderr.write(json.dumps(record, ensure_ascii=False) + "\n")
+            sys.stderr.flush()
+            return
+        super().log_message(fmt, *args)
 
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
@@ -71,6 +84,13 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
+        if parsed.path == "/healthz":
+            self._json(200, {
+                "status": "ok",
+                "service": "session-rule-assistant",
+                "llm_routing": routing_status(),
+            })
+            return
         if parsed.path == "/api/eval/summary":
             self._json(200, load_eval_summary())
             return
@@ -114,14 +134,17 @@ class Handler(SimpleHTTPRequestHandler):
 
 def main() -> None:
     load_dotenv()
+    host = os.environ.get("HOST", HOST)
+    port = int(os.environ.get("PORT", str(PORT)))
     status = routing_status()
-    server = ThreadingHTTPServer((HOST, PORT), Handler)
-    print(f"裁决台: http://{HOST}:{PORT}/")
-    print(f"评测页: http://{HOST}:{PORT}/eval.html")
+    server = ThreadingHTTPServer((host, port), Handler)
+    print(f"裁决台: http://{host}:{port}/", flush=True)
+    print(f"评测页: http://{host}:{port}/eval.html", flush=True)
+    print(f"健康检查: http://{host}:{port}/healthz", flush=True)
     if status["requested"] and status["has_api_key"]:
-        print(f"LLM 路由：已启用（模型 {status['model']}）")
+        print(f"LLM 路由：已启用（模型 {status['model']}）", flush=True)
     else:
-        print("LLM 路由：未启用，使用关键词硬定性")
+        print("LLM 路由：未启用，使用关键词硬定性", flush=True)
     server.serve_forever()
 
 
