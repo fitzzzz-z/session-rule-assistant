@@ -40,6 +40,22 @@ curl -fsS http://127.0.0.1:8765/healthz
 docker compose down
 ```
 
+## MCP Server 接入（零依赖只读 stdio）
+
+支持直接作为标准 MCP Server 接入 Claude Desktop、Cursor、Antigravity、Hermes 或 Codex（纯 Python 标准库 + 内存 SQLite FTS5，零第三方依赖），暴露 3 个只读工具：`adjudicate_session`、`search_clauses`、`list_eval_fixtures`：
+
+```json
+{
+  "mcpServers": {
+    "session-rule-assistant": {
+      "command": "python3",
+      "args": ["-m", "api.mcp_server"],
+      "cwd": "/path/to/session-rule-assistant"
+    }
+  }
+}
+```
+
 ## 如何跑
 
 需要 Python 3.11+（标准库即可，默认不安装第三方包，也不要求 API 密钥）。
